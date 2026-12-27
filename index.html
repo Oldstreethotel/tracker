@@ -28,6 +28,8 @@ h2{font-size:1rem;font-weight:700;margin:0 0 12px}
 .primary.wide{width:100%;margin-top:16px}
 .ghost{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 13px;cursor:pointer;white-space:nowrap;min-height:42px}
 .danger{color:var(--out)}
+.ghost[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.bar label{margin:0}
 .lk{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 6px;font-size:.85rem;text-decoration:underline}
 .lk:hover{color:var(--ink)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -151,7 +153,6 @@ dialog::backdrop{background:rgba(10,14,22,.5)}
       <div class="kpi"><span>Income</span><b class="in" id="dIn">0.00 ₼</b></div>
       <div class="kpi"><span>Expenses</span><b class="out" id="dOut">0.00 ₼</b></div>
       <div class="kpi"><span>Net</span><b id="dNet">0.00 ₼</b></div>
-      <div class="kpi"><span>Cash close</span><b id="dCloseState" style="font-size:1rem;margin-top:6px"></b></div>
     </div>
     <div class="two twowrap">
       <section class="card">
@@ -169,47 +170,25 @@ dialog::backdrop{background:rgba(10,14,22,.5)}
         <p class="small" style="margin:6px 0 0">Salaries and advances are added in the Salaries tab.</p>
       </section>
 
-      <section class="card" id="closeCard">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Cash drawer close</h2><span id="cStatus"></span></div>
-        <div id="cWarn" class="warn" hidden style="margin:8px 0"></div>
-        <label for="cOpen">Opening cash in drawer (₼)</label><input id="cOpen" type="number" inputmode="decimal" min="0" step="0.01">
-        <div class="small" id="cOpenHint" style="margin-top:4px"></div>
-        <div style="margin-top:8px">
-          <div class="line"><span>+ Cash income</span><b class="in" id="cIn"></b></div>
-          <div class="line"><span>− Cash expenses &amp; cash salaries</span><b class="out" id="cOut"></b></div>
-          <div class="line tot"><span>Expected in drawer</span><b id="cExp"></b></div>
-        </div>
-        <div class="grid2">
-          <div><label for="cCounted">Counted cash (₼)</label><input id="cCounted" type="number" inputmode="decimal" min="0" step="0.01"></div>
-          <div><label for="cRemoved">Taken out (₼)</label><input id="cRemoved" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
-        </div>
-        <div class="small" style="margin-top:4px">“Taken out” is cash given to the owner or deposited at the bank.</div>
-        <div style="margin-top:6px">
-          <div class="line"><span>Difference</span><b id="cDiff">–</b></div>
-          <div class="line"><span>Left for tomorrow</span><b id="cNext">–</b></div>
-          <div class="line sub"><span>Card (POS) income today</span><b id="cCard"></b></div>
-          <div class="line sub"><span>Bank transfers in today</span><b id="cBank"></b></div>
-        </div>
-        <label for="cNote">Note</label><input id="cNote" maxlength="200" placeholder="Optional: who closed, reason for a difference">
-        <button class="primary wide" id="cSave" type="button">Close the day</button>
-        <div class="msg" id="cMsg"></div>
-      </section>
-    </div>
-
-    <section class="card">
+      <section class="card">
       <h2>Entries · <span id="dTitle"></span></h2>
       <div class="scroll" style="margin-bottom:8px"><table><thead><tr><th>Method</th><th class="num">In</th><th class="num">Out</th></tr></thead><tbody id="dMethods"></tbody></table></div>
       <div id="dList"></div>
-    </section>
+      </section>
+    </div>
   </section>
 
   <!-- ENTRIES -->
   <section id="v-entries" hidden>
     <section class="card">
       <div class="bar">
-        <button class="ghost" type="button" data-range="this">This month</button>
+        <button class="ghost" type="button" data-range="today">Today</button>
+        <button class="ghost" type="button" data-range="week">This week</button>
+        <button class="ghost" type="button" data-range="month">This month</button>
         <button class="ghost" type="button" data-range="last">Last month</button>
+        <button class="ghost" type="button" data-range="30">Last 30 days</button>
         <button class="ghost" type="button" data-range="year">This year</button>
+        <button class="ghost" type="button" data-range="all">All time</button>
         <button class="ghost" id="fCsv" type="button">Export CSV</button>
       </div>
       <div class="filters">
@@ -252,16 +231,24 @@ dialog::backdrop{background:rgba(10,14,22,.5)}
   <!-- REPORTS -->
   <section id="v-reports" hidden>
     <div class="bar">
-      <button class="ghost" id="rPrev" type="button" aria-label="Previous month">←</button>
-      <input type="month" id="rMonth" aria-label="Month">
-      <button class="ghost" id="rNext" type="button" aria-label="Next month">→</button>
+      <button class="ghost" type="button" data-rp="today">Today</button>
+      <button class="ghost" type="button" data-rp="week">This week</button>
+      <button class="ghost" type="button" data-rp="month">This month</button>
+      <button class="ghost" type="button" data-rp="last">Last month</button>
+      <button class="ghost" type="button" data-rp="30">Last 30 days</button>
+      <button class="ghost" type="button" data-rp="year">This year</button>
+      <button class="ghost" type="button" data-rp="all">All time</button>
+    </div>
+    <div class="bar">
+      <label for="rFrom">From</label><input type="date" id="rFrom">
+      <label for="rTo">To</label><input type="date" id="rTo">
+      <span class="small" id="rRange"></span>
     </div>
     <div class="kpis">
       <div class="kpi"><span>Income</span><b class="in" id="rIn"></b><i id="rInCmp"></i></div>
       <div class="kpi"><span>Expenses</span><b class="out" id="rOut"></b><i id="rOutCmp"></i></div>
       <div class="kpi"><span>Profit</span><b id="rNet"></b><i id="rMargin"></i></div>
       <div class="kpi"><span>Salaries paid</span><b id="rSal"></b><i id="rSalPct"></i></div>
-      <div class="kpi"><span>Cash differences</span><b id="rDiff"></b><i id="rDiffNote"></i></div>
     </div>
     <section class="card">
       <h2>Last 12 months</h2>
@@ -269,12 +256,12 @@ dialog::backdrop{background:rgba(10,14,22,.5)}
       <div class="legend"><span><span class="dot" style="background:var(--in)"></span>Income</span><span><span class="dot" style="background:var(--out)"></span>Expenses</span><span><span class="dot" style="background:var(--accent)"></span>Profit</span></div>
     </section>
     <section class="card">
-      <h2>Day by day in <span id="rTitle"></span></h2>
+      <h2 id="rTitle">Over this period</h2>
       <div class="scroll"><div id="rDays"></div></div>
       <div class="legend"><span><span class="dot" style="background:var(--in)"></span>Income</span><span><span class="dot" style="background:var(--out)"></span>Expenses</span></div>
     </section>
     <div class="two twowrap">
-      <section class="card"><h2>Expenses by category</h2><div id="rExpCat"></div></section>
+      <section class="card" style="margin-bottom:0"><h2>Expenses by category</h2><div id="rExpCat"></div></section>
       <section class="card"><h2>Income by category</h2><div id="rIncCat"></div></section>
     </div>
     <section class="card">
@@ -384,7 +371,7 @@ var METHODS={cash:"Cash",card:"Card",bank:"Bank transfer"};
 
 var $=function(i){return document.getElementById(i)};
 var tx={},closes={},staff={},settings={inc:DEF_INC.slice(),exp:DEF_EXP.slice()},store=null;
-var view="today",day=today(),qKind="in",qMethod="cash",editId=null,eKind="in",eMethod="cash",payId=null,pType="advance",staffEdit=null,closeEditing=false,closeDay=null;
+var view="today",day=today(),qKind="in",qMethod="cash",editId=null,eKind="in",eMethod="cash",payId=null,pType="advance",staffEdit=null;
 
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function r2(n){return Math.round((Number(n)||0)*100)/100}
@@ -434,7 +421,6 @@ function staffList(){return Object.keys(staff).map(function(id){var s=staff[id];
 function staffName(id){return staff[id]?staff[id].name:"Former staff"}
 function title(t){return t.staffId?(t.salType==="advance"?"Advance":"Salary")+" · "+staffName(t.staffId):t.cat}
 function sorted(a){return a.sort(function(x,y){return y.d.localeCompare(x.d)||y.ts-x.ts})}
-function prevClose(d){var best=null;Object.keys(closes).forEach(function(k){var c=closes[k];if(c.d<d&&(!best||c.d>best.d))best=c});return best}
 function catOptions(sel,kind,cur){
   var list=(kind==="in"?settings.inc:settings.exp).slice();
   if(cur&&list.indexOf(cur)<0&&cur!==SAL)list.push(cur);
@@ -477,63 +463,7 @@ function renderToday(){
   setSeg("qKind","data-k",qKind);setSeg("qMethod","data-m",qMethod);
   catOptions("qCat",qKind,$("qCat").value);
   $("qAdd").textContent=qKind==="in"?"Add income":"Add expense";
-  renderClose(list);
 }
-var cashIn=0,cashOut=0,showIn=0,showOut=0;
-function renderClose(list){
-  var c=closes["c_"+day],p=prevClose(day);
-  cashIn=byMethod(list,"in","cash");cashOut=byMethod(list,"out","cash");
-  var autoOpen=p?r2((Number(p.counted)||0)-(Number(p.removed)||0)):null;
-  if(closeDay!==day){closeEditing=false;closeDay=day;fillClose(c,autoOpen)}
-  else if(!closeEditing)fillClose(c,autoOpen);
-  var locked=!!c&&!closeEditing;
-  showIn=locked?r2(c.cashIn):cashIn;showOut=locked?r2(c.cashOut):cashOut;
-  ["cOpen","cCounted","cRemoved","cNote"].forEach(function(i){$(i).disabled=locked});
-  $("cOpenHint").textContent=c&&!closeEditing?"":(p?"Carried over from the "+dlabel(p.d)+" close.":"No earlier close. Enter the cash that was in the drawer this morning.");
-  $("cIn").textContent=money(showIn);$("cOut").textContent=money(showOut);
-  $("cCard").textContent=money(byMethod(list,"in","card"));$("cBank").textContent=money(byMethod(list,"in","bank"));
-  var changed=c&&(r2(c.cashIn)!==cashIn||r2(c.cashOut)!==cashOut);
-  $("cWarn").hidden=!changed;
-  if(changed)$("cWarn").textContent="Cash entries changed after this day was closed. Reopen and close it again so the totals match.";
-  var st=$("cStatus"),ds=$("dCloseState");
-  if(c){var dif=r2(c.diff);st.innerHTML='<span class="pill '+(dif===0?"ok":"bad")+'">Closed'+(dif===0?"":dif<0?" · short "+money(-dif):" · over "+money(dif))+'</span>';
-    ds.innerHTML='<span class="pill '+(dif===0?"ok":"bad")+'">'+(dif===0?"Balanced":dif<0?"Short "+money(-dif):"Over "+money(dif))+'</span>'}
-  else{st.innerHTML='<span class="pill wait">Not closed</span>';ds.innerHTML='<span class="pill wait">Not closed</span>'}
-  $("cSave").textContent=locked?"Reopen to edit":(c?"Save close":"Close the day");
-  calcClose();
-}
-function fillClose(c,autoOpen){
-  $("cOpen").value=c?c.opening:(autoOpen!=null?autoOpen:"");
-  $("cCounted").value=c?c.counted:"";
-  $("cRemoved").value=c&&c.removed?c.removed:"";
-  $("cNote").value=c?(c.note||""):"";
-  $("cMsg").textContent="";
-}
-function calcClose(){
-  var o=numv("cOpen")||0,exp=r2(o+showIn-showOut),cnt=numv("cCounted"),rem=numv("cRemoved")||0;
-  $("cExp").textContent=money(exp);
-  if(cnt==null){$("cDiff").textContent="–";$("cDiff").className="";$("cNext").textContent="–";return}
-  var d=r2(cnt-exp);
-  $("cDiff").textContent=d===0?"0.00 ₼ · balanced":(d<0?"−"+money(-d)+" · short":"+"+money(d)+" · over");
-  $("cDiff").className=d===0?"in":"out";
-  $("cNext").textContent=money(cnt-rem);
-}
-["cOpen","cCounted","cRemoved"].forEach(function(i){$(i).addEventListener("input",calcClose)});
-$("cSave").onclick=function(){
-  var c=closes["c_"+day];
-  if(c&&!closeEditing){closeEditing=true;renderToday();$("cCounted").focus();return}
-  showIn=cashIn;showOut=cashOut;
-  var o=numv("cOpen"),cnt=numv("cCounted"),rem=numv("cRemoved")||0;
-  $("cMsg").className="msg err";
-  if(o==null||o<0){$("cMsg").textContent="Enter the opening cash (0 if the drawer was empty).";return}
-  if(cnt==null||cnt<0){$("cMsg").textContent="Count the cash in the drawer and enter it.";return}
-  if(rem>cnt){$("cMsg").textContent="Taken out can’t be more than the counted cash.";return}
-  var list=txs().filter(function(t){return t.d===day});
-  var exp=r2(o+cashIn-cashOut);
-  var rec={d:day,opening:r2(o),cashIn:cashIn,cashOut:cashOut,expected:exp,counted:r2(cnt),removed:r2(rem),diff:r2(cnt-exp),card:byMethod(list,"in","card"),bank:byMethod(list,"in","bank"),note:$("cNote").value.trim(),ts:Date.now()};
-  closes["c_"+day]=rec;put("c_"+day,rec);closeEditing=false;renderToday();
-  $("cMsg").className="msg";$("cMsg").textContent="Day closed.";
-};
 document.querySelectorAll("#qKind button").forEach(function(b){b.onclick=function(){qKind=b.getAttribute("data-k");$("qCat").value="";renderToday()}});
 document.querySelectorAll("#qMethod button").forEach(function(b){b.onclick=function(){qMethod=b.getAttribute("data-m");setSeg("qMethod","data-m",qMethod)}});
 $("qAdd").onclick=function(){
@@ -550,12 +480,29 @@ $("dPrev").onclick=function(){day=addDays(day,-1);renderToday()};
 $("dNext").onclick=function(){day=addDays(day,1);renderToday()};
 $("dToday").onclick=function(){day=today();renderToday()};
 
+/* ---------- periods ---------- */
+function pad(n){return String(n).padStart(2,"0")}
+function dayDiff(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5)}
+function presetRange(p){
+  var t=today(),m=thisMonth(),y=t.slice(0,4);
+  if(p==="today")return[t,t];
+  if(p==="week"){var k=(new Date(t+"T00:00:00").getDay()+6)%7,s0=addDays(t,-k);return[s0,addDays(s0,6)]}
+  if(p==="last"){var lm=addMonths(m,-1);return[lm+"-01",lm+"-"+pad(daysIn(lm))]}
+  if(p==="30")return[addDays(t,-29),t];
+  if(p==="year")return[y+"-01-01",y+"-12-31"];
+  if(p==="all"){var mn=t;txs().forEach(function(x){if(x.d&&x.d<mn)mn=x.d});return[mn,t]}
+  return[m+"-01",m+"-"+pad(daysIn(m))];
+}
+function rangeLabel(a,b){
+  if(!a||!b)return"";if(a===b)return dlabel(a);
+  var o={day:"numeric",month:"short",year:"numeric"};
+  return new Date(a+"T00:00:00").toLocaleDateString("en-GB",o)+" – "+new Date(b+"T00:00:00").toLocaleDateString("en-GB",o)+" · "+(dayDiff(a,b)+1)+" days";
+}
+
 /* ---------- entries ---------- */
+var ePreset="month";
 function setRange(r){
-  var m=thisMonth();
-  if(r==="last")m=addMonths(m,-1);
-  if(r==="year"){$("fFrom").value=m.slice(0,4)+"-01-01";$("fTo").value=m.slice(0,4)+"-12-31"}
-  else{$("fFrom").value=m+"-01";$("fTo").value=m+"-"+String(daysIn(m)).padStart(2,"0")}
+  ePreset=r;var x=presetRange(r);$("fFrom").value=x[0];$("fTo").value=x[1];
   renderEntries();
 }
 document.querySelectorAll("[data-range]").forEach(function(b){b.onclick=function(){setRange(b.getAttribute("data-range"))}});
@@ -567,6 +514,8 @@ function filtered(){
     return true}));
 }
 function renderEntries(){
+  if(ePreset){var x=presetRange(ePreset);$("fFrom").value=x[0];$("fTo").value=x[1]}
+  document.querySelectorAll("[data-range]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-range")===ePreset)});
   var cur=$("fCat").value,cats={};
   settings.inc.concat(settings.exp,[SAL]).forEach(function(c){cats[c]=1});txs().forEach(function(t){cats[t.cat]=1});
   var cl=Object.keys(cats).sort();
@@ -577,7 +526,8 @@ function renderEntries(){
   $("eRows").innerHTML=rows.map(function(t){return '<tr><td style="white-space:nowrap">'+esc(dlabel(t.d))+'</td><td>'+esc(title(t))+'</td><td class="hide-sm">'+esc(t.note)+'</td><td class="hide-sm">'+esc(METHODS[t.method])+'</td><td class="num '+t.kind+'" style="font-weight:700">'+(t.kind==="in"?"+":"−")+money(t.amt)+'</td><td><button class="lk" type="button" data-edit="'+esc(t.id)+'">Edit</button></td></tr>'}).join("");
   $("eNone").hidden=rows.length>0;
 }
-["fFrom","fTo","fKind","fCat","fMethod"].forEach(function(i){$(i).onchange=renderEntries});
+["fKind","fCat","fMethod"].forEach(function(i){$(i).onchange=renderEntries});
+["fFrom","fTo"].forEach(function(i){$(i).onchange=function(){ePreset=null;renderEntries()}});
 $("fQ").oninput=renderEntries;
 function csvq(s){s=String(s==null?"":s);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 $("fCsv").onclick=function(){
@@ -674,29 +624,36 @@ $("pSave").onclick=function(){
 $("pDel").onclick=function(){if(!payId||!confirm("Delete this payment? This can’t be undone."))return;delete tx[payId];del(payId);$("dlgP").close();render()};
 
 /* ---------- reports ---------- */
-var rMonth=thisMonth();
+var rPreset="month",rFrom="",rTo="";
 function monthTx(m){return txs().filter(function(t){return t.d.slice(0,7)===m})}
-function cmp(a,b){if(!b)return"";var p=Math.round((a-b)/b*100);return (p>=0?"+":"")+p+"% vs last month"}
+function rangeTx(a,b){return txs().filter(function(t){return t.d>=a&&t.d<=b})}
+function cmp(a,b){if(!b)return"";var p=Math.round((a-b)/b*100);return (p>=0?"+":"")+p+"% vs the period before"}
 function renderReports(){
-  $("rMonth").value=rMonth;$("rTitle").textContent=mlabel(rMonth);
-  var cur=monthTx(rMonth),prev=monthTx(addMonths(rMonth,-1));
+  if(rPreset){var x=presetRange(rPreset);rFrom=x[0];rTo=x[1]}
+  document.querySelectorAll("[data-rp]").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-rp")===rPreset)});
+  $("rFrom").value=rFrom;$("rTo").value=rTo;$("rRange").textContent=rangeLabel(rFrom,rTo);
+  var len=dayDiff(rFrom,rTo)+1,cur=rangeTx(rFrom,rTo),prev=rangeTx(addDays(rFrom,-len),addDays(rFrom,-1));
   var I=sum(cur,"in"),O=sum(cur,"out"),N=r2(I-O),pI=sum(prev,"in"),pO=sum(prev,"out");
   var S=sum(cur.filter(function(t){return t.staffId}));
   $("rIn").textContent=money(I);$("rOut").textContent=money(O);$("rNet").textContent=money(N);$("rNet").className=N<0?"out":"in";
-  $("rInCmp").textContent=cmp(I,pI);$("rOutCmp").textContent=cmp(O,pO);
+  $("rInCmp").textContent=rPreset==="all"?"":cmp(I,pI);$("rOutCmp").textContent=rPreset==="all"?"":cmp(O,pO);
   $("rMargin").textContent=I?"Margin "+pct(N,I)+"%":"";
   $("rSal").textContent=money(S);$("rSalPct").textContent=O?pct(S,O)+"% of expenses":"";
-  var dif=0,n=0,shorts=0;Object.keys(closes).forEach(function(k){var c=closes[k];if((c.d||"").slice(0,7)===rMonth){n++;dif+=Number(c.diff)||0;if(r2(c.diff)!==0)shorts++}});
-  dif=r2(dif);
-  $("rDiff").textContent=(dif>0?"+":dif<0?"−":"")+money(Math.abs(dif));$("rDiff").className=dif===0?"":"out";
-  $("rDiffNote").textContent=n?n+" days closed · "+shorts+" with a difference":"No days closed";
-  // 12 months
-  var ms=[];for(var i=11;i>=0;i--)ms.push(addMonths(rMonth,-i));
+  // 12 months up to the end of the period
+  var endM=rTo.slice(0,7),ms=[];for(var i=11;i>=0;i--)ms.push(addMonths(endM,-i));
   $("rYear").innerHTML=chart(ms.map(function(m){var a=monthTx(m);return{l:mlabel(m,true),t:mlabel(m),a:sum(a,"in"),b:sum(a,"out")}}),{profit:true,gw:56});
-  // days
-  var dn=daysIn(rMonth),dd=[];
-  for(var j=1;j<=dn;j++){var ds=rMonth+"-"+String(j).padStart(2,"0"),a2=cur.filter(function(t){return t.d===ds});dd.push({l:j%5===1||j===dn?String(j):"",t:dlabel(ds),a:sum(a2,"in"),b:sum(a2,"out")})}
-  $("rDays").innerHTML=chart(dd,{gw:22});
+  // this period: by day up to 62 days, otherwise by month
+  var dd=[];
+  if(len<=62){
+    $("rTitle").textContent="Day by day";
+    for(var j=0;j<len;j++){var ds=addDays(rFrom,j),a2=cur.filter(function(t){return t.d===ds});var dn=+ds.slice(8);dd.push({l:len<=14||dn===1||dn%5===0?String(dn):"",t:dlabel(ds),a:sum(a2,"in"),b:sum(a2,"out")})}
+    $("rDays").innerHTML=chart(dd,{gw:len<=14?44:22});
+  }else{
+    $("rTitle").textContent="Month by month";
+    var m0=rFrom.slice(0,7);
+    for(var k=0;k<240&&m0<=endM;k++){(function(mm){var a3=cur.filter(function(t){return t.d.slice(0,7)===mm});dd.push({l:mlabel(mm,true)+(mm.slice(5)==="01"||k===0?" "+mm.slice(2,4):""),t:mlabel(mm),a:sum(a3,"in"),b:sum(a3,"out")})})(m0);m0=addMonths(m0,1)}
+    $("rDays").innerHTML=chart(dd,{gw:56,profit:true});
+  }
   $("rExpCat").innerHTML=hbars(cur.filter(function(t){return t.kind==="out"}),"var(--out)");
   $("rIncCat").innerHTML=hbars(cur.filter(function(t){return t.kind==="in"}),"var(--in)");
   $("rMethods").innerHTML=Object.keys(METHODS).map(function(m){var a=byMethod(cur,"in",m),b=byMethod(cur,"out",m);return '<tr><td>'+METHODS[m]+'</td><td class="num in">'+money(a)+'</td><td class="num out">'+money(b)+'</td><td class="num" style="font-weight:700">'+money(a-b)+'</td></tr>'}).join("")+
@@ -704,7 +661,7 @@ function renderReports(){
 }
 function hbars(list,color){
   var by={};list.forEach(function(t){by[t.cat]=(by[t.cat]||0)+t.amt});
-  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});if(!ks.length)return '<div class="empty">Nothing this month.</div>';
+  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});if(!ks.length)return '<div class="empty">Nothing in this period.</div>';
   var mx=by[ks[0]],tot=ks.reduce(function(s,k){return s+by[k]},0);
   return ks.map(function(k){return '<div class="hbar"><span class="n" title="'+esc(k)+'">'+esc(k)+'</span><span class="t"><span class="f" style="display:block;width:'+(by[k]/mx*100).toFixed(1)+'%;background:'+color+'"></span></span><span class="num">'+money(by[k])+' <span class="small">'+pct(by[k],tot)+'%</span></span></div>'}).join("");
 }
@@ -728,9 +685,8 @@ function chart(data,o){
   }
   return s+'</svg>';
 }
-$("rMonth").onchange=function(){if(this.value){rMonth=this.value;renderReports()}};
-$("rPrev").onclick=function(){rMonth=addMonths(rMonth,-1);renderReports()};
-$("rNext").onclick=function(){rMonth=addMonths(rMonth,1);renderReports()};
+document.querySelectorAll("[data-rp]").forEach(function(b){b.onclick=function(){rPreset=b.getAttribute("data-rp");renderReports()}});
+["rFrom","rTo"].forEach(function(i){$(i).onchange=function(){var a=$("rFrom").value,b=$("rTo").value;if(!a||!b)return;if(a>b){var t=a;a=b;b=t}rPreset=null;rFrom=a;rTo=b;renderReports()}});
 
 /* ---------- settings ---------- */
 function renderSettings(){
@@ -776,7 +732,7 @@ $("sDel").onclick=function(){
 };
 
 /* ---------- start ---------- */
-setRange("this");
+setRange("month");
 var app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),started=false;
 onAuthStateChanged(auth,function(u){
   $("login").hidden=!!u;$("app").hidden=!u;
@@ -790,7 +746,7 @@ $("lf").addEventListener("submit",function(e){
   });
 });
 $("out").onclick=function(){signOut(auth).then(function(){location.reload()})};
-setInterval(function(){if(store&&view==="today"&&!document.querySelector("dialog[open]")&&!document.activeElement.closest("#closeCard, #v-today .card"))render()},60000);
+setInterval(function(){if(store&&view==="today"&&!document.querySelector("dialog[open]")&&!document.activeElement.closest("#v-today .card"))render()},60000);
 </script>
 </body>
 </html>
