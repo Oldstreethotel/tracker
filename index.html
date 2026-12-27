@@ -1,352 +1,796 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Income &amp; Expense Tracker</title>
+<title>Old Street Hotel · Finance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f6f5f1;--card:#fff;--text:#1d1d1b;--muted:#6b6b66;--line:#e4e2da;--inc:#1b7f4b;--exp:#c2412d;--accent:#2d4fd6;--chip:#efede6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#201f1e;--text:#f0eee8;--muted:#a09e96;--line:#34322f;--inc:#4fc98a;--exp:#f0806b;--accent:#7f9bff;--chip:#2b2a28}}
-:root[data-theme="dark"]{--bg:#161615;--card:#201f1e;--text:#f0eee8;--muted:#a09e96;--line:#34322f;--inc:#4fc98a;--exp:#f0806b;--accent:#7f9bff;--chip:#2b2a28}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*,*:before,*:after{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:980px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:4px 0 2px}h2{font-size:15px;margin:0 0 10px}
-.sub{color:var(--muted);font-size:13px;margin-bottom:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
-.grid{display:grid;gap:10px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}
-@media(max-width:640px){.g3,.g2{grid-template-columns:1fr}.g3.keep{grid-template-columns:1fr}}
-.stat{padding:12px;border-radius:10px;background:var(--chip)}.stat small{color:var(--muted);display:block}
-.stat b{font-size:20px}.inc{color:var(--inc)}.exp{color:var(--exp)}
-label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
-input,select,button{font:inherit;color:var(--text)}
-input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.seg{display:flex;gap:6px}.seg label{flex:1;margin:0;color:var(--text);font-size:14px}
-.seg input{position:absolute;opacity:0;pointer-events:none}
-.seg span{display:block;text-align:center;padding:9px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.seg input:checked+span.i{background:var(--inc);border-color:var(--inc);color:#fff}
-.seg input:checked+span.e{background:var(--exp);border-color:var(--exp);color:#fff}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:140px}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600}
-td.a{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tag{display:inline-block;background:var(--chip);border-radius:6px;padding:1px 7px;font-size:12px;color:var(--muted)}
-.lk{border:0;background:none;padding:2px 6px;color:var(--accent);font-size:13px}.lk.d{color:var(--exp)}
-.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bar .n{width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar .t{flex:1;background:var(--chip);border-radius:5px;height:14px}.bar .f{height:14px;border-radius:5px;background:var(--exp)}.bar .v{width:90px;text-align:right;font-variant-numeric:tabular-nums}
-.chip{display:inline-flex;gap:4px;align-items:center;background:var(--chip);border-radius:14px;padding:3px 4px 3px 10px;margin:3px 4px 3px 0;font-size:13px}
-.chip button{border:0;background:none;padding:0 6px;color:var(--muted)}
-.note{font-size:13px;color:var(--muted)}.warn{background:var(--chip);border-radius:8px;padding:8px 10px;font-size:13px;margin-bottom:12px}
-details summary{cursor:pointer;font-weight:600}.empty{color:var(--muted);padding:10px 0}
-svg text{fill:var(--muted);font-size:11px}
+:root{--bg:#f4f1ec;--surface:#fff;--ink:#1c2230;--muted:#6b7280;--line:#e6e1d9;--soft:#faf8f5;--accent:#1f3a5f;--accent-ink:#fff;--in:#0f7a5a;--out:#b4442f;--warn:#9a5b00;--warn-bg:#fdf3e1;--ok-bg:#e6f4ee;--bad-bg:#fbe9e5}
+@media (prefers-color-scheme:dark){:root{--bg:#12151c;--surface:#1b202a;--ink:#e8eaf0;--muted:#9aa3b2;--line:#2b3240;--soft:#161a22;--accent:#a9c3ea;--accent-ink:#0f1520;--in:#4cc9a0;--out:#ff8a73;--warn:#f5c35b;--warn-bg:#2d2615;--ok-bg:#16302a;--bad-bg:#3a1f1a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--soft);min-height:42px}
+input:disabled,select:disabled{opacity:.75}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:12px 0 5px}
+h2{font-size:1rem;font-weight:700;margin:0 0 12px}
+.small{font-size:.8rem;color:var(--muted)}
+.in{color:var(--in)}.out{color:var(--out)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);padding:14px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.primary{border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:11px 16px;cursor:pointer;min-height:44px}
+.primary.wide{width:100%;margin-top:16px}
+.ghost{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:9px 13px;cursor:pointer;white-space:nowrap;min-height:42px}
+.danger{color:var(--out)}
+.lk{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 6px;font-size:.85rem;text-decoration:underline}
+.lk:hover{color:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.seg button{border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:9px;cursor:pointer;font-weight:600;min-height:42px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.msg{min-height:1.3em;font-size:.85rem;margin-top:8px;color:var(--muted)}
+.msg.err{color:var(--out)}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:600;font-size:.9rem}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+tfoot td{font-weight:700;border-bottom:0}
+.scroll{overflow-x:auto}
+
+/* layout */
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1120px;margin:0 auto;padding:18px 16px 6px}
+.brand{font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
+.nav{display:flex;gap:6px;max-width:1120px;margin:0 auto;padding:8px 16px 14px;overflow-x:auto}
+.nav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.nav .ic{display:none}
+main{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar input{width:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;font-size:.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.kpi b{display:block;font-size:1.45rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;font-size:.8rem;color:var(--muted)}
+.two{display:grid;gap:16px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}.two>.card{margin-bottom:0}.twowrap{margin-bottom:16px}}
+.line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.line b{font-variant-numeric:tabular-nums}
+.line.tot{border-bottom:2px solid var(--ink);font-weight:800}
+.line.sub{color:var(--muted);font-size:.88rem}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:700}
+.pill.ok{background:var(--ok-bg);color:var(--in)}
+.pill.bad{background:var(--bad-bg);color:var(--out)}
+.pill.wait{background:var(--warn-bg);color:var(--warn)}
+.erow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.erow:last-child{border-bottom:0}
+.erow .grow{flex:1;min-width:0}
+.erow .grow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+.hbar{display:grid;grid-template-columns:minmax(90px,150px) 1fr auto;gap:10px;align-items:center;padding:6px 0;font-size:.88rem}
+.hbar .t{height:10px;background:var(--soft);border-radius:99px;overflow:hidden}
+.hbar .f{height:100%;border-radius:99px}
+.hbar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;background:var(--soft);font-size:.88rem}
+.chip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:1rem;line-height:1;padding:2px 6px}
+.addrow{display:flex;gap:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+
+/* dialogs */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:0;width:min(520px,94vw);max-height:92vh}
+dialog::backdrop{background:rgba(10,14,22,.5)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.db{padding:4px 18px 16px}
+.df{display:flex;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+
+/* login */
+#login{max-width:380px;margin:14vh auto 0;padding:0 16px}
+
+/* phone */
+@media(max-width:700px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .hdr{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+  .nav{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));gap:0;justify-content:space-around;overflow:visible}
+  .nav button{border:0;background:none;border-radius:10px;padding:6px 4px;font-size:.7rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;color:var(--muted)}
+  .nav button[aria-selected="true"]{background:none;color:var(--accent)}
+  .nav .ic{display:block;font-size:1.25rem;line-height:1}
+  .card{padding:15px}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi b{font-size:1.15rem}
+  .hide-sm{display:none}
+}
 </style>
 </head>
 <body>
-<section id="login" class="card" style="max-width:360px;margin:15vh auto 0" hidden>
-  <h1>Income &amp; Expense Tracker</h1>
-  <div class="sub">Enter the shared password to continue</div>
-  <form id="lf"><label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password">
-  <div id="lerr" class="note exp" style="min-height:20px;margin:6px 0"></div>
-  <button class="primary" type="submit" style="width:100%">Sign in</button></form>
-</section>
-<main id="app" hidden>
-<div style="display:flex;justify-content:space-between;align-items:start;gap:8px"><div><h1>Income &amp; Expense Tracker</h1>
-<div class="sub">All amounts in AZN (₼)</div></div><button id="out" type="button">Sign out</button></div>
-<div id="mode" class="warn" hidden></div>
 
-<section class="card">
-  <h2 id="formTitle">Add an entry</h2>
-  <form id="f" autocomplete="off">
-    <div class="seg" style="margin-bottom:10px">
-      <label><input type="radio" name="t" value="expense" checked><span class="e">Expense</span></label>
-      <label><input type="radio" name="t" value="income"><span class="i">Income</span></label>
-    </div>
-    <div class="grid g3">
-      <div><label for="amt">Amount (₼)</label><input id="amt" type="number" step="0.01" min="0.01" required inputmode="decimal"></div>
-      <div><label for="dt">Date</label><input id="dt" type="date" required></div>
-      <div><label for="cat">Category</label><input id="cat" type="text" list="catl" placeholder="Type or pick" maxlength="40"></div>
-      <div><label for="pay">Payment method</label><input id="pay" type="text" list="payl" placeholder="Type or pick" maxlength="40"></div>
-      <div style="grid-column:span 2"><label for="note">Note / description</label><input id="note" type="text" maxlength="200"></div>
-    </div>
-    <datalist id="catl"></datalist><datalist id="payl"></datalist>
-    <div style="margin-top:12px;display:flex;gap:8px">
-      <button class="primary" type="submit" id="save">Add entry</button>
-      <button type="button" id="cancel" hidden>Cancel edit</button>
-    </div>
-  </form>
-  <details style="margin-top:14px"><summary>Manage categories &amp; payment methods</summary>
-    <div class="note" style="margin:8px 0">New names you type above are saved automatically. Removing one here doesn’t change existing entries.</div>
-    <div><b>Expense categories</b><div id="mx"></div></div>
-    <div><b>Income categories</b><div id="mi"></div></div>
-    <div><b>Payment methods</b><div id="mp"></div></div>
-  </details>
-</section>
-
-<section class="card">
-  <div class="row">
-    <div><label for="month">Month</label><input id="month" type="month"></div>
-    <div style="flex:0 0 auto;min-width:0"><label style="display:flex;gap:6px;align-items:center;margin:0 0 10px"><input type="checkbox" id="all"> All time</label></div>
+<section id="login" hidden>
+  <div class="card">
+    <div class="brand">Old Street Hotel</div>
+    <p class="small" style="margin:4px 0 6px">Income &amp; expenses. Enter the password to continue.</p>
+    <form id="lf"><label for="pw">Password</label><input id="pw" type="password" required autocomplete="current-password">
+    <div id="lerr" class="msg err"></div>
+    <button class="primary wide" type="submit" style="margin-top:6px">Sign in</button></form>
   </div>
-  <div class="grid g3 keep" style="margin-top:12px">
-    <div class="stat"><small>Income</small><b class="inc" id="sI">0.00 ₼</b></div>
-    <div class="stat"><small>Expenses</small><b class="exp" id="sE">0.00 ₼</b></div>
-    <div class="stat"><small>Balance</small><b id="sB">0.00 ₼</b></div>
-  </div>
-  <div class="grid g2" style="margin-top:10px">
-    <div class="stat"><small>Debts I owe (remaining)</small><b class="exp" id="sO">0.00 ₼</b></div>
-    <div class="stat"><small>Owed to me (remaining)</small><b class="inc" id="sD">0.00 ₼</b></div>
-  </div>
-  <div class="note" style="margin-top:6px">Debt totals cover all debts, not just the selected month, and don’t change the balance.</div>
 </section>
 
-<section class="card" id="debts">
-  <h2 id="dTitle">Add a debt</h2>
-  <form id="df" autocomplete="off">
-    <div class="seg" style="margin-bottom:10px">
-      <label><input type="radio" name="dd" value="owe" checked><span class="e">I owe</span></label>
-      <label><input type="radio" name="dd" value="owed"><span class="i">Owed to me</span></label>
-    </div>
-    <div class="grid g3">
-      <div><label for="dw">Person or lender</label><input id="dw" type="text" required maxlength="60"></div>
-      <div><label for="da">Amount (₼)</label><input id="da" type="number" step="0.01" min="0.01" required inputmode="decimal"></div>
-      <div><label for="dd0">Date</label><input id="dd0" type="date" required></div>
-      <div><label for="du">Due date (optional)</label><input id="du" type="date"></div>
-      <div style="grid-column:span 2"><label for="dn">Note (optional)</label><input id="dn" type="text" maxlength="200"></div>
-    </div>
-    <div style="margin-top:12px;display:flex;gap:8px">
-      <button class="primary" type="submit" id="dsave">Add debt</button>
-      <button type="button" id="dcancel" hidden>Cancel edit</button>
-    </div>
-  </form>
-  <div class="row" style="margin:16px 0 8px"><div style="max-width:200px"><label for="dfs">Show</label><select id="dfs"><option value="">All debts</option><option value="open">Open only</option><option value="paid">Paid only</option></select></div></div>
-  <div class="tw"><table style="min-width:860px"><thead><tr><th>Person</th><th>Type</th><th style="text-align:right">Amount</th><th style="text-align:right">Paid</th><th style="text-align:right">Remaining</th><th>Date</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="dtb"></tbody></table></div>
-  <div id="dnone" class="empty" hidden>No debts to show.</div>
-</section>
+<div id="app" hidden>
+<header class="hdr">
+  <div><div class="brand">Old Street Hotel</div><div class="small">Income &amp; expenses · <span id="nowLabel"></span></div></div>
+  <button class="lk" id="out" type="button">Sign out</button>
+</header>
+<nav class="nav" role="tablist" aria-label="Sections">
+  <button role="tab" data-v="today" aria-selected="true"><span class="ic" aria-hidden="true">◷</span>Today</button>
+  <button role="tab" data-v="entries" aria-selected="false"><span class="ic" aria-hidden="true">☰</span>Entries</button>
+  <button role="tab" data-v="salaries" aria-selected="false"><span class="ic" aria-hidden="true">☺</span>Salaries</button>
+  <button role="tab" data-v="reports" aria-selected="false"><span class="ic" aria-hidden="true">▤</span>Reports</button>
+  <button role="tab" data-v="settings" aria-selected="false"><span class="ic" aria-hidden="true">⚙</span>Settings</button>
+</nav>
+<main>
+  <div id="mode" class="warn" hidden></div>
 
-<div class="grid g2">
-  <section class="card"><h2>Expenses by category</h2><div id="cc"></div></section>
-  <section class="card"><h2>Last 6 months</h2><div id="tr"></div></section>
+  <!-- TODAY -->
+  <section id="v-today">
+    <div class="bar">
+      <button class="ghost" id="dPrev" type="button" aria-label="Previous day">←</button>
+      <input type="date" id="dayPick" aria-label="Day">
+      <button class="ghost" id="dNext" type="button" aria-label="Next day">→</button>
+      <button class="ghost" id="dToday" type="button">Today</button>
+      <span class="small" id="dayHint"></span>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Income</span><b class="in" id="dIn">0.00 ₼</b></div>
+      <div class="kpi"><span>Expenses</span><b class="out" id="dOut">0.00 ₼</b></div>
+      <div class="kpi"><span>Net</span><b id="dNet">0.00 ₼</b></div>
+      <div class="kpi"><span>Cash close</span><b id="dCloseState" style="font-size:1rem;margin-top:6px"></b></div>
+    </div>
+    <div class="two twowrap">
+      <section class="card">
+        <h2>Add entry</h2>
+        <div class="seg" id="qKind"><button type="button" data-k="in" aria-pressed="true">Income</button><button type="button" data-k="out" aria-pressed="false">Expense</button></div>
+        <div class="grid2">
+          <div><label for="qAmt">Amount (₼)</label><input id="qAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+          <div><label for="qCat">Category</label><select id="qCat"></select></div>
+        </div>
+        <label>Method</label>
+        <div class="seg three" id="qMethod"><button type="button" data-m="cash" aria-pressed="true">Cash</button><button type="button" data-m="card" aria-pressed="false">Card</button><button type="button" data-m="bank" aria-pressed="false">Bank</button></div>
+        <label for="qNote">Note</label><input id="qNote" maxlength="200" placeholder="Optional: guest, room, invoice no.">
+        <button class="primary wide" id="qAdd" type="button">Add income</button>
+        <div class="msg" id="qMsg"></div>
+        <p class="small" style="margin:6px 0 0">Salaries and advances are added in the Salaries tab.</p>
+      </section>
+
+      <section class="card" id="closeCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Cash drawer close</h2><span id="cStatus"></span></div>
+        <div id="cWarn" class="warn" hidden style="margin:8px 0"></div>
+        <label for="cOpen">Opening cash in drawer (₼)</label><input id="cOpen" type="number" inputmode="decimal" min="0" step="0.01">
+        <div class="small" id="cOpenHint" style="margin-top:4px"></div>
+        <div style="margin-top:8px">
+          <div class="line"><span>+ Cash income</span><b class="in" id="cIn"></b></div>
+          <div class="line"><span>− Cash expenses &amp; cash salaries</span><b class="out" id="cOut"></b></div>
+          <div class="line tot"><span>Expected in drawer</span><b id="cExp"></b></div>
+        </div>
+        <div class="grid2">
+          <div><label for="cCounted">Counted cash (₼)</label><input id="cCounted" type="number" inputmode="decimal" min="0" step="0.01"></div>
+          <div><label for="cRemoved">Taken out (₼)</label><input id="cRemoved" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+        </div>
+        <div class="small" style="margin-top:4px">“Taken out” is cash given to the owner or deposited at the bank.</div>
+        <div style="margin-top:6px">
+          <div class="line"><span>Difference</span><b id="cDiff">–</b></div>
+          <div class="line"><span>Left for tomorrow</span><b id="cNext">–</b></div>
+          <div class="line sub"><span>Card (POS) income today</span><b id="cCard"></b></div>
+          <div class="line sub"><span>Bank transfers in today</span><b id="cBank"></b></div>
+        </div>
+        <label for="cNote">Note</label><input id="cNote" maxlength="200" placeholder="Optional: who closed, reason for a difference">
+        <button class="primary wide" id="cSave" type="button">Close the day</button>
+        <div class="msg" id="cMsg"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Entries · <span id="dTitle"></span></h2>
+      <div class="scroll" style="margin-bottom:8px"><table><thead><tr><th>Method</th><th class="num">In</th><th class="num">Out</th></tr></thead><tbody id="dMethods"></tbody></table></div>
+      <div id="dList"></div>
+    </section>
+  </section>
+
+  <!-- ENTRIES -->
+  <section id="v-entries" hidden>
+    <section class="card">
+      <div class="bar">
+        <button class="ghost" type="button" data-range="this">This month</button>
+        <button class="ghost" type="button" data-range="last">Last month</button>
+        <button class="ghost" type="button" data-range="year">This year</button>
+        <button class="ghost" id="fCsv" type="button">Export CSV</button>
+      </div>
+      <div class="filters">
+        <div><label for="fFrom">From</label><input type="date" id="fFrom"></div>
+        <div><label for="fTo">To</label><input type="date" id="fTo"></div>
+        <div><label for="fKind">Type</label><select id="fKind"><option value="">Income &amp; expenses</option><option value="in">Income only</option><option value="out">Expenses only</option></select></div>
+        <div><label for="fCat">Category</label><select id="fCat"></select></div>
+        <div><label for="fMethod">Method</label><select id="fMethod"><option value="">All methods</option><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option></select></div>
+        <div><label for="fQ">Search</label><input type="search" id="fQ" placeholder="Note, category, staff"></div>
+      </div>
+      <div class="kpis" style="margin-bottom:8px">
+        <div class="kpi"><span>Income</span><b class="in" id="fIn"></b></div>
+        <div class="kpi"><span>Expenses</span><b class="out" id="fOut"></b></div>
+        <div class="kpi"><span>Net</span><b id="fNet"></b></div>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Category</th><th class="hide-sm">Note</th><th class="hide-sm">Method</th><th class="num">Amount</th><th></th></tr></thead><tbody id="eRows"></tbody></table></div>
+      <div id="eNone" class="empty" hidden>No entries match.</div>
+    </section>
+  </section>
+
+  <!-- SALARIES -->
+  <section id="v-salaries" hidden>
+    <div class="bar">
+      <button class="ghost" id="sPrev" type="button" aria-label="Previous month">←</button>
+      <input type="month" id="sMonth" aria-label="Month">
+      <button class="ghost" id="sNext" type="button" aria-label="Next month">→</button>
+      <button class="primary" id="sPayBtn" type="button">+ Salary or advance</button>
+    </div>
+    <section class="card">
+      <h2>Salaries for <span id="sTitle"></span></h2>
+      <div class="scroll"><table><thead><tr><th>Staff</th><th class="num">Monthly</th><th class="num">Advances</th><th class="num">Salary paid</th><th class="num">Remaining</th><th></th></tr></thead><tbody id="sRows"></tbody><tfoot id="sFoot"></tfoot></table></div>
+      <div id="sNone" class="empty" hidden>No staff yet. Add them in Settings.</div>
+    </section>
+    <section class="card">
+      <h2>Payments for this month</h2>
+      <div id="sPays"></div>
+    </section>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="v-reports" hidden>
+    <div class="bar">
+      <button class="ghost" id="rPrev" type="button" aria-label="Previous month">←</button>
+      <input type="month" id="rMonth" aria-label="Month">
+      <button class="ghost" id="rNext" type="button" aria-label="Next month">→</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Income</span><b class="in" id="rIn"></b><i id="rInCmp"></i></div>
+      <div class="kpi"><span>Expenses</span><b class="out" id="rOut"></b><i id="rOutCmp"></i></div>
+      <div class="kpi"><span>Profit</span><b id="rNet"></b><i id="rMargin"></i></div>
+      <div class="kpi"><span>Salaries paid</span><b id="rSal"></b><i id="rSalPct"></i></div>
+      <div class="kpi"><span>Cash differences</span><b id="rDiff"></b><i id="rDiffNote"></i></div>
+    </div>
+    <section class="card">
+      <h2>Last 12 months</h2>
+      <div class="scroll"><div id="rYear"></div></div>
+      <div class="legend"><span><span class="dot" style="background:var(--in)"></span>Income</span><span><span class="dot" style="background:var(--out)"></span>Expenses</span><span><span class="dot" style="background:var(--accent)"></span>Profit</span></div>
+    </section>
+    <section class="card">
+      <h2>Day by day in <span id="rTitle"></span></h2>
+      <div class="scroll"><div id="rDays"></div></div>
+      <div class="legend"><span><span class="dot" style="background:var(--in)"></span>Income</span><span><span class="dot" style="background:var(--out)"></span>Expenses</span></div>
+    </section>
+    <div class="two twowrap">
+      <section class="card"><h2>Expenses by category</h2><div id="rExpCat"></div></section>
+      <section class="card"><h2>Income by category</h2><div id="rIncCat"></div></section>
+    </div>
+    <section class="card">
+      <h2>By payment method</h2>
+      <div class="scroll"><table><thead><tr><th>Method</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead><tbody id="rMethods"></tbody></table></div>
+    </section>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="v-settings" hidden>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">Staff</h2><button class="primary" id="stAdd" type="button">+ Add staff</button></div>
+      <div class="scroll"><table><thead><tr><th>Name</th><th>Role</th><th class="num">Monthly salary</th><th>Status</th><th></th></tr></thead><tbody id="stRows"></tbody></table></div>
+      <div id="stNone" class="empty" hidden>No staff yet.</div>
+    </section>
+    <div class="two twowrap">
+      <section class="card">
+        <h2>Income categories</h2>
+        <div class="chips" id="incChips"></div>
+        <div class="addrow"><input id="incNew" maxlength="40" placeholder="New category"><button class="ghost" id="incAdd" type="button">Add</button></div>
+      </section>
+      <section class="card">
+        <h2>Expense categories</h2>
+        <div class="chips" id="expChips"></div>
+        <div class="addrow"><input id="expNew" maxlength="40" placeholder="New category"><button class="ghost" id="expAdd" type="button">Add</button></div>
+        <p class="small" style="margin:8px 0 0">“Salaries” is added automatically by the Salaries tab. Removing a category keeps old entries as they are.</p>
+      </section>
+    </div>
+  </section>
+</main>
 </div>
 
-<section class="card">
-  <h2>Entries</h2>
-  <div class="row" style="margin-bottom:10px">
-    <div><label for="q">Search</label><input id="q" type="search" placeholder="Note, category, payment…"></div>
-    <div><label for="ft">Type</label><select id="ft"><option value="">All</option><option value="income">Income</option><option value="expense">Expense</option></select></div>
-    <div><label for="fc">Category</label><select id="fc"></select></div>
-    <div><label for="fp">Payment</label><select id="fp"></select></div>
-    <div style="flex:0 0 auto;min-width:0"><button id="csv" type="button">Export CSV</button></div>
+<!-- entry dialog -->
+<dialog id="dlgE" aria-labelledby="eTitle">
+  <div class="dh"><h2 id="eTitle" style="margin:0">Edit entry</h2><button class="ghost" type="button" data-close="dlgE" aria-label="Close">✕</button></div>
+  <div class="db">
+    <label>Type</label>
+    <div class="seg" id="eKind"><button type="button" data-k="in" aria-pressed="true">Income</button><button type="button" data-k="out" aria-pressed="false">Expense</button></div>
+    <div class="grid2">
+      <div><label for="eAmt">Amount (₼)</label><input id="eAmt" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      <div><label for="eDate">Date</label><input id="eDate" type="date"></div>
+    </div>
+    <label for="eCat">Category</label><select id="eCat"></select>
+    <label>Method</label>
+    <div class="seg three" id="eMethod"><button type="button" data-m="cash" aria-pressed="true">Cash</button><button type="button" data-m="card" aria-pressed="false">Card</button><button type="button" data-m="bank" aria-pressed="false">Bank</button></div>
+    <label for="eNote">Note</label><input id="eNote" maxlength="200">
+    <div class="msg err" id="eMsg"></div>
   </div>
-  <div class="tw"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Payment</th><th style="text-align:right">Amount</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-  <div id="none" class="empty" hidden>No entries match.</div>
-</section>
-</main>
+  <div class="df"><button class="ghost danger" id="eDel" type="button">Delete</button><button class="primary" id="eSave" type="button">Save</button></div>
+</dialog>
+
+<!-- salary payment dialog -->
+<dialog id="dlgP" aria-labelledby="pTitle">
+  <div class="dh"><h2 id="pTitle" style="margin:0">Salary payment</h2><button class="ghost" type="button" data-close="dlgP" aria-label="Close">✕</button></div>
+  <div class="db">
+    <label for="pStaff">Staff</label><select id="pStaff"></select>
+    <label>Type</label>
+    <div class="seg" id="pType"><button type="button" data-t="advance" aria-pressed="true">Advance</button><button type="button" data-t="salary" aria-pressed="false">Salary</button></div>
+    <div class="grid2">
+      <div><label for="pAmt">Amount (₼)</label><input id="pAmt" type="number" inputmode="decimal" min="0" step="0.01"></div>
+      <div><label for="pMethod">Method</label><select id="pMethod"><option value="cash">Cash</option><option value="card">Card</option><option value="bank">Bank transfer</option></select></div>
+    </div>
+    <div class="grid2">
+      <div><label for="pDate">Paid on</label><input id="pDate" type="date"></div>
+      <div><label for="pFor">For month</label><input id="pFor" type="month"></div>
+    </div>
+    <div class="small" id="pInfo" style="margin-top:8px"></div>
+    <label for="pNote">Note</label><input id="pNote" maxlength="200">
+    <div class="msg err" id="pMsg"></div>
+  </div>
+  <div class="df"><button class="ghost danger" id="pDel" type="button">Delete</button><button class="primary" id="pSave" type="button">Save payment</button></div>
+</dialog>
+
+<!-- staff dialog -->
+<dialog id="dlgS" aria-labelledby="sdTitle">
+  <div class="dh"><h2 id="sdTitle" style="margin:0">Staff</h2><button class="ghost" type="button" data-close="dlgS" aria-label="Close">✕</button></div>
+  <div class="db">
+    <label for="sName">Name</label><input id="sName" maxlength="60">
+    <div class="grid2">
+      <div><label for="sRole">Role</label><input id="sRole" maxlength="40" list="roles" placeholder="Receptionist…"></div>
+      <div><label for="sSalary">Monthly salary (₼)</label><input id="sSalary" type="number" inputmode="decimal" min="0" step="0.01"></div>
+    </div>
+    <datalist id="roles"><option value="Receptionist"><option value="Housekeeping"><option value="Manager"><option value="Night shift"><option value="Cook"><option value="Security"><option value="Technician"></datalist>
+    <label for="sStart">Start date</label><input id="sStart" type="date">
+    <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--ink)"><input id="sActive" type="checkbox" style="width:auto;min-height:0"> Currently working</label>
+    <div class="msg err" id="sMsg"></div>
+  </div>
+  <div class="df"><button class="ghost danger" id="sDel" type="button">Delete</button><button class="primary" id="sSave" type="button">Save</button></div>
+</dialog>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { FIREBASE_CONFIG, SHARED_EMAIL } from "./config.js";
-(function(){
-var $=function(i){return document.getElementById(i)};
-var debts={}, editingDebt=null, openDebt=null;
-var entries={}, settings={cats:{income:[],expense:[]},pays:[]}, editing=null, store=null;
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
-function money(n){return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₼'}
-function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}
-function curType(){return document.querySelector('input[name=t]:checked').value}
-function normSettings(s){s=s||{};var c=s.cats||{};return{cats:{income:(c.income||[]).slice(),expense:(c.expense||[]).slice()},pays:(s.pays||[]).slice()}}
 
-/* ---------- storage (Firebase Firestore, shared by everyone) ---------- */
-function cloudStore(db){
-  var col=collection(db,'tracker');
+/* Data in Firestore collection "finance":
+   t_*  entry   {kind:"in"|"out", amt, d:"YYYY-MM-DD", cat, method:"cash"|"card"|"bank", note, ts}
+                salary payments add {staffId, salType:"advance"|"salary", forMonth:"YYYY-MM"} with cat "Salaries"
+   c_YYYY-MM-DD cash close {d, opening, cashIn, cashOut, expected, counted, removed, diff, card, bank, note, ts}
+   s_*  staff   {name, role, salary, start, active, ts}
+   settings     {inc:[...], exp:[...]} */
+var DEF_INC=["Room revenue","Breakfast","Extra services","Other income"];
+var DEF_EXP=["Laundry","Cleaning supplies","Utilities","Repairs & maintenance","Breakfast supplies","OTA commission","Rent","Taxes","Marketing","Other"];
+var SAL="Salaries";
+var METHODS={cash:"Cash",card:"Card",bank:"Bank transfer"};
+
+var $=function(i){return document.getElementById(i)};
+var tx={},closes={},staff={},settings={inc:DEF_INC.slice(),exp:DEF_EXP.slice()},store=null;
+var view="today",day=today(),qKind="in",qMethod="cash",editId=null,eKind="in",eMethod="cash",payId=null,pType="advance",staffEdit=null,closeEditing=false,closeDay=null;
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function r2(n){return Math.round((Number(n)||0)*100)/100}
+function money(n){return r2(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₼"}
+function short(n){n=r2(n);var a=Math.abs(n);return (a>=1000?(n/1000).toFixed(a>=10000?0:1)+"k":String(Math.round(n)))}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function today(){return ymd(new Date())}
+function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return ymd(d)}
+function thisMonth(){return today().slice(0,7)}
+function addMonths(m,n){return ymd(new Date(+m.slice(0,4),+m.slice(5,7)-1+n,1)).slice(0,7)}
+function mlabel(m,sh){return new Date(m+"-01T00:00:00").toLocaleDateString("en-GB",sh?{month:"short"}:{month:"long",year:"numeric"})}
+function dlabel(s){return s?new Date(s+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}):""}
+function daysIn(m){return new Date(+m.slice(0,4),+m.slice(5,7),0).getDate()}
+function numv(id){var x=parseFloat($(id).value);return isNaN(x)?null:x}
+function newId(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function mode(t){$("mode").hidden=!t;$("mode").textContent=t}
+function fail(){mode("Could not save. Check your connection and try again.")}
+function pct(a,b){return b?Math.round(a/b*100):0}
+
+/* ---------- storage ---------- */
+function cloud(db){
+  var col=collection(db,"finance");
   return{
     start:function(cb){
       onSnapshot(col,function(snap){
-        var e={},dd={},st=null;
-        snap.forEach(function(d){if(d.id==='settings')st=d.data();else if(d.id.indexOf('e_')===0)e[d.id]=d.data();else if(d.id.indexOf('d_')===0)dd[d.id]=d.data()});
-        entries=e;debts=dd;if(st)settings=normSettings(st);showMsg('');cb();
-      },function(){showMsg('Could not load data. Check your connection and the Firestore rules.')});
+        var t={},c={},st={},set=null;
+        snap.forEach(function(d){var id=d.id,v=d.data();
+          if(id==="settings")set=v;else if(id.indexOf("t_")===0)t[id]=v;else if(id.indexOf("c_")===0)c[id]=v;else if(id.indexOf("s_")===0)st[id]=v});
+        tx=t;closes=c;staff=st;
+        if(set)settings={inc:(set.inc||DEF_INC).slice(),exp:(set.exp||DEF_EXP).slice()};
+        mode("");cb();
+      },function(){mode("Could not load data. Check your connection, then reload the page.")});
     },
     put:function(i,d){return setDoc(doc(col,i),d)},
-    del:function(i){return deleteDoc(doc(col,i))},
-    saveSettings:function(s){return setDoc(doc(col,'settings'),s)}
+    del:function(i){return deleteDoc(doc(col,i))}
   };
 }
-function showMsg(t){var m=$('mode');m.hidden=!t;m.textContent=t}
+function put(id,d){Promise.resolve(store.put(id,d)).catch(fail)}
+function del(id){Promise.resolve(store.del(id)).catch(fail)}
+function saveSettings(){put("settings",{inc:settings.inc,exp:settings.exp})}
 
-/* ---------- helpers ---------- */
-function list(){return Object.keys(entries).map(function(k){var e=entries[k];return{id:k,t:e.t,amt:Number(e.amt)||0,d:e.d||'',cat:e.cat||'',note:e.note||'',pay:e.pay||'',ts:e.ts||0}})}
-function sorted(a){return a.sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:y.ts-x.ts})}
-function inScope(e){return $('all').checked||e.d.slice(0,7)===$('month').value}
-function sum(a,t){return a.filter(function(e){return e.t===t}).reduce(function(s,e){return s+e.amt},0)}
+/* ---------- model ---------- */
+function txs(){return Object.keys(tx).map(function(id){var t=tx[id];return{id:id,kind:t.kind==="in"?"in":"out",amt:Number(t.amt)||0,d:t.d||"",cat:t.cat||"Other",method:METHODS[t.method]?t.method:"cash",note:t.note||"",ts:t.ts||0,staffId:t.staffId||"",salType:t.salType||"",forMonth:t.forMonth||(t.d||"").slice(0,7)}})}
+function sum(a,k){return r2(a.reduce(function(s,x){return (!k||x.kind===k)?s+x.amt:s},0))}
+function byMethod(a,k,m){return sum(a.filter(function(x){return x.kind===k&&x.method===m}))}
+function staffList(){return Object.keys(staff).map(function(id){var s=staff[id];return{id:id,name:s.name||"",role:s.role||"",salary:Number(s.salary)||0,start:s.start||"",active:s.active!==false,ts:s.ts||0}}).sort(function(a,b){return (a.active===b.active?0:a.active?-1:1)||a.name.localeCompare(b.name)})}
+function staffName(id){return staff[id]?staff[id].name:"Former staff"}
+function title(t){return t.staffId?(t.salType==="advance"?"Advance":"Salary")+" · "+staffName(t.staffId):t.cat}
+function sorted(a){return a.sort(function(x,y){return y.d.localeCompare(x.d)||y.ts-x.ts})}
+function prevClose(d){var best=null;Object.keys(closes).forEach(function(k){var c=closes[k];if(c.d<d&&(!best||c.d>best.d))best=c});return best}
+function catOptions(sel,kind,cur){
+  var list=(kind==="in"?settings.inc:settings.exp).slice();
+  if(cur&&list.indexOf(cur)<0&&cur!==SAL)list.push(cur);
+  $(sel).innerHTML=list.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join("");
+  if(cur&&list.indexOf(cur)>=0)$(sel).value=cur;
+}
+function setSeg(id,attr,val){document.querySelectorAll("#"+id+" button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute(attr)===val)})}
 
-/* ---------- render ---------- */
-function opts(sel,vals,first){var cur=sel.value;sel.innerHTML='<option value="">'+first+'</option>'+vals.map(function(v){return'<option>'+esc(v)+'</option>'}).join('');if(vals.indexOf(cur)>=0)sel.value=cur}
-function refresh(){
-  var all=list();
-  $('catl').innerHTML=settings.cats[curType()].map(function(c){return'<option value="'+esc(c)+'">'}).join('');
-  $('payl').innerHTML=settings.pays.map(function(c){return'<option value="'+esc(c)+'">'}).join('');
-  var cs={},ps={};all.forEach(function(e){if(e.cat)cs[e.cat]=1;if(e.pay)ps[e.pay]=1});
-  opts($('fc'),Object.keys(cs).sort(),'All');opts($('fp'),Object.keys(ps).sort(),'All');
-  manage();
-  var scope=all.filter(inScope), I=sum(scope,'income'), E=sum(scope,'expense');
-  $('sI').textContent=money(I);$('sE').textContent=money(E);
-  var B=I-E;$('sB').textContent=money(B);$('sB').className=B<0?'exp':'inc';
-  // category bars
-  var by={};scope.filter(function(e){return e.t==='expense'}).forEach(function(e){var k=e.cat||'Uncategorized';by[k]=(by[k]||0)+e.amt});
-  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),mx=ks.length?by[ks[0]]:1;
-  $('cc').innerHTML=ks.length?ks.map(function(k){return'<div class="bar"><span class="n" title="'+esc(k)+'">'+esc(k)+'</span><span class="t"><div class="f" style="width:'+(by[k]/mx*100).toFixed(1)+'%"></div></span><span class="v">'+money(by[k])+'</span></div>'}).join(''):'<div class="empty">No expenses in this period.</div>';
-  trend(all);
-  table(all);
-  renderDebts();
+/* ---------- views ---------- */
+function setView(v){
+  view=v;
+  document.querySelectorAll(".nav button").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-v")===v)});
+  ["today","entries","salaries","reports","settings"].forEach(function(x){$("v-"+x).hidden=x!==v});
+  window.scrollTo(0,0);render();
 }
-function trend(all){
-  var base=$('all').checked||!$('month').value?today().slice(0,7):$('month').value,y=+base.slice(0,4),m=+base.slice(5,7),ms=[];
-  for(var i=5;i>=0;i--){var d=new Date(y,m-1-i,1);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
-  var data=ms.map(function(k){var a=all.filter(function(e){return e.d.slice(0,7)===k});return{k:k,i:sum(a,'income'),e:sum(a,'expense')}});
-  var mx=Math.max.apply(null,data.map(function(d){return Math.max(d.i,d.e)}).concat([1])),W=320,H=170,bw=16,s='<svg viewBox="0 0 '+W+' '+(H+22)+'" width="100%" role="img" aria-label="Income and expenses for the last 6 months">';
-  data.forEach(function(d,i){var x=12+i*52,hi=d.i/mx*H,he=d.e/mx*H;
-    s+='<rect x="'+x+'" y="'+(H-hi)+'" width="'+bw+'" height="'+hi+'" rx="3" fill="var(--inc)"><title>Income '+esc(money(d.i))+'</title></rect>';
-    s+='<rect x="'+(x+bw+2)+'" y="'+(H-he)+'" width="'+bw+'" height="'+he+'" rx="3" fill="var(--exp)"><title>Expenses '+esc(money(d.e))+'</title></rect>';
-    s+='<text x="'+(x+bw)+'" y="'+(H+15)+'" text-anchor="middle">'+esc(d.k.slice(2).replace('-','/'))+'</text>'});
-  $('tr').innerHTML=s+'</svg><div class="note"><span class="inc">■</span> Income &nbsp; <span class="exp">■</span> Expenses &nbsp; (YY/MM)</div>';
+document.querySelectorAll(".nav button").forEach(function(b){b.onclick=function(){setView(b.getAttribute("data-v"))}});
+function render(){
+  $("nowLabel").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  if(view==="today")renderToday();
+  else if(view==="entries")renderEntries();
+  else if(view==="salaries")renderSalaries();
+  else if(view==="reports")renderReports();
+  else renderSettings();
 }
-function filtered(all){
-  var q=$('q').value.trim().toLowerCase(),t=$('ft').value,c=$('fc').value,p=$('fp').value;
-  return sorted(all.filter(function(e){
-    if(!inScope(e))return false;if(t&&e.t!==t)return false;if(c&&e.cat!==c)return false;if(p&&e.pay!==p)return false;
-    return !q||(e.note+' '+e.cat+' '+e.pay).toLowerCase().indexOf(q)>=0}));
-}
-function table(all){
-  var rows=filtered(all);
-  $('tb').innerHTML=rows.map(function(e){
-    return'<tr><td>'+esc(e.d)+'</td><td>'+(e.cat?'<span class="tag">'+esc(e.cat)+'</span>':'')+'</td><td>'+esc(e.note)+'</td><td>'+esc(e.pay)+'</td>'+
-    '<td class="a '+(e.t==='income'?'inc':'exp')+'">'+(e.t==='income'?'+':'−')+money(e.amt)+'</td>'+
-    '<td class="a"><button class="lk" data-a="edit" data-id="'+esc(e.id)+'">Edit</button><button class="lk d" data-a="del" data-id="'+esc(e.id)+'">Delete</button></td></tr>'}).join('');
-  $('none').hidden=rows.length>0;
-}
-function manage(){
-  function chips(el,arr,kind){el.innerHTML=arr.length?arr.map(function(v,i){return'<span class="chip">'+esc(v)+'<button data-k="'+kind+'" data-i="'+i+'" aria-label="Remove '+esc(v)+'">×</button></span>'}).join(''):'<span class="note">None yet</span>'}
-  chips($('mx'),settings.cats.expense,'x');chips($('mi'),settings.cats.income,'i');chips($('mp'),settings.pays,'p');
+function entryRow(t){
+  return '<div class="erow"><div class="grow"><b>'+esc(title(t))+'</b><span class="small">'+esc(METHODS[t.method])+(t.note?" · "+esc(t.note):"")+'</span></div>'+
+    '<div class="num '+t.kind+'" style="font-weight:700">'+(t.kind==="in"?"+":"−")+money(t.amt)+'</div><button class="lk" type="button" data-edit="'+esc(t.id)+'">Edit</button></div>';
 }
 
-/* ---------- debts ---------- */
-function r2(n){return Math.round(n*100)/100}
-function dlist(){return Object.keys(debts).map(function(k){var e=debts[k],p=e.pays||[],amt=Number(e.amt)||0,paid=r2(p.reduce(function(s,x){return s+(Number(x.amt)||0)},0));
-  return{id:k,dir:e.dir,who:e.who||'',amt:amt,d:e.d||'',due:e.due||'',note:e.note||'',pays:p,paid:paid,rem:Math.max(0,r2(amt-paid)),ts:e.ts||0}})}
-function renderDebts(){
-  var a=dlist(),o=0,w=0;
-  a.forEach(function(x){if(x.dir==='owe')o+=x.rem;else w+=x.rem});
-  $('sO').textContent=money(o);$('sD').textContent=money(w);
-  var f=$('dfs').value;
-  a=a.filter(function(x){return f==='open'?x.rem>0:f==='paid'?x.rem===0:true})
-     .sort(function(x,y){return (x.rem>0?0:1)-(y.rem>0?0:1)||y.ts-x.ts});
-  var h='';
-  a.forEach(function(x){
-    var st=x.rem===0?'Paid':x.paid>0?'Partially paid':'Unpaid',c=x.dir==='owe'?'exp':'inc';
-    h+='<tr><td>'+esc(x.who)+(x.note?'<div class="note">'+esc(x.note)+'</div>':'')+'</td><td><span class="tag">'+(x.dir==='owe'?'I owe':'Owed to me')+'</span></td>'+
-    '<td class="a">'+money(x.amt)+'</td><td class="a">'+money(x.paid)+'</td><td class="a '+c+'">'+money(x.rem)+'</td><td>'+esc(x.d)+'</td><td>'+(esc(x.due)||'—')+'</td><td>'+st+'</td>'+
-    '<td class="a"><button class="lk" data-a="pays" data-id="'+esc(x.id)+'">Payments</button><button class="lk" data-a="dedit" data-id="'+esc(x.id)+'">Edit</button><button class="lk d" data-a="ddel" data-id="'+esc(x.id)+'">Delete</button></td></tr>';
-    if(openDebt===x.id){
-      h+='<tr><td colspan="9" style="background:var(--chip)"><b>Payments</b>';
-      h+=x.pays.length?x.pays.map(function(p,i){return'<div style="margin:4px 0">'+esc(p.d)+' &nbsp; '+money(Number(p.amt)||0)+' <button class="lk d" data-a="delpay" data-id="'+esc(x.id)+'" data-i="'+i+'">Remove</button></div>'}).join(''):'<div class="note" style="margin:4px 0">No payments yet.</div>';
-      h+=x.rem>0?'<div class="row" style="margin-top:8px"><div><label for="pa_amt">Payment amount (₼)</label><input id="pa_amt" type="number" step="0.01" min="0.01" inputmode="decimal"></div><div><label for="pa_dt">Date</label><input id="pa_dt" type="date" value="'+today()+'"></div><div style="flex:0 0 auto;min-width:0"><button class="primary" type="button" data-a="addpay" data-id="'+esc(x.id)+'">Add payment</button></div></div>':'';
-      h+='</td></tr>';
-    }
-  });
-  $('dtb').innerHTML=h;$('dnone').hidden=a.length>0;
+/* ---------- today ---------- */
+function renderToday(){
+  $("dayPick").value=day;
+  $("dayHint").textContent=day===today()?"":dlabel(day);
+  $("dTitle").textContent=day===today()?"today":dlabel(day);
+  var list=sorted(txs().filter(function(t){return t.d===day}));
+  var I=sum(list,"in"),O=sum(list,"out"),N=r2(I-O);
+  $("dIn").textContent=money(I);$("dOut").textContent=money(O);$("dNet").textContent=money(N);$("dNet").className=N<0?"out":"";
+  $("dMethods").innerHTML=Object.keys(METHODS).map(function(m){return '<tr><td>'+METHODS[m]+'</td><td class="num in">'+money(byMethod(list,"in",m))+'</td><td class="num out">'+money(byMethod(list,"out",m))+'</td></tr>'}).join("");
+  $("dList").innerHTML=list.length?list.map(entryRow).join(""):'<div class="empty">No entries for this day yet.</div>';
+  setSeg("qKind","data-k",qKind);setSeg("qMethod","data-m",qMethod);
+  catOptions("qCat",qKind,$("qCat").value);
+  $("qAdd").textContent=qKind==="in"?"Add income":"Add expense";
+  renderClose(list);
 }
-function resetDebtForm(){editingDebt=null;$('df').reset();$('dd0').value=today();$('dTitle').textContent='Add a debt';$('dsave').textContent='Add debt';$('dcancel').hidden=true}
-function saveDebt(id){Promise.resolve(store.put(id,debts[id])).catch(function(){alert('Could not save. Please try again.')})}
-$('df').addEventListener('submit',function(ev){
-  ev.preventDefault();
-  var amt=parseFloat($('da').value);if(!(amt>0))return;
-  var old=editingDebt&&debts[editingDebt],id=editingDebt||'d_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  debts[id]={dir:document.querySelector('input[name=dd]:checked').value,who:$('dw').value.trim(),amt:r2(amt),d:$('dd0').value,due:$('du').value,note:$('dn').value.trim(),pays:old?(old.pays||[]):[],ts:old?old.ts:Date.now()};
-  saveDebt(id);resetDebtForm();renderDebts();
+var cashIn=0,cashOut=0,showIn=0,showOut=0;
+function renderClose(list){
+  var c=closes["c_"+day],p=prevClose(day);
+  cashIn=byMethod(list,"in","cash");cashOut=byMethod(list,"out","cash");
+  var autoOpen=p?r2((Number(p.counted)||0)-(Number(p.removed)||0)):null;
+  if(closeDay!==day){closeEditing=false;closeDay=day;fillClose(c,autoOpen)}
+  else if(!closeEditing)fillClose(c,autoOpen);
+  var locked=!!c&&!closeEditing;
+  showIn=locked?r2(c.cashIn):cashIn;showOut=locked?r2(c.cashOut):cashOut;
+  ["cOpen","cCounted","cRemoved","cNote"].forEach(function(i){$(i).disabled=locked});
+  $("cOpenHint").textContent=c&&!closeEditing?"":(p?"Carried over from the "+dlabel(p.d)+" close.":"No earlier close. Enter the cash that was in the drawer this morning.");
+  $("cIn").textContent=money(showIn);$("cOut").textContent=money(showOut);
+  $("cCard").textContent=money(byMethod(list,"in","card"));$("cBank").textContent=money(byMethod(list,"in","bank"));
+  var changed=c&&(r2(c.cashIn)!==cashIn||r2(c.cashOut)!==cashOut);
+  $("cWarn").hidden=!changed;
+  if(changed)$("cWarn").textContent="Cash entries changed after this day was closed. Reopen and close it again so the totals match.";
+  var st=$("cStatus"),ds=$("dCloseState");
+  if(c){var dif=r2(c.diff);st.innerHTML='<span class="pill '+(dif===0?"ok":"bad")+'">Closed'+(dif===0?"":dif<0?" · short "+money(-dif):" · over "+money(dif))+'</span>';
+    ds.innerHTML='<span class="pill '+(dif===0?"ok":"bad")+'">'+(dif===0?"Balanced":dif<0?"Short "+money(-dif):"Over "+money(dif))+'</span>'}
+  else{st.innerHTML='<span class="pill wait">Not closed</span>';ds.innerHTML='<span class="pill wait">Not closed</span>'}
+  $("cSave").textContent=locked?"Reopen to edit":(c?"Save close":"Close the day");
+  calcClose();
+}
+function fillClose(c,autoOpen){
+  $("cOpen").value=c?c.opening:(autoOpen!=null?autoOpen:"");
+  $("cCounted").value=c?c.counted:"";
+  $("cRemoved").value=c&&c.removed?c.removed:"";
+  $("cNote").value=c?(c.note||""):"";
+  $("cMsg").textContent="";
+}
+function calcClose(){
+  var o=numv("cOpen")||0,exp=r2(o+showIn-showOut),cnt=numv("cCounted"),rem=numv("cRemoved")||0;
+  $("cExp").textContent=money(exp);
+  if(cnt==null){$("cDiff").textContent="–";$("cDiff").className="";$("cNext").textContent="–";return}
+  var d=r2(cnt-exp);
+  $("cDiff").textContent=d===0?"0.00 ₼ · balanced":(d<0?"−"+money(-d)+" · short":"+"+money(d)+" · over");
+  $("cDiff").className=d===0?"in":"out";
+  $("cNext").textContent=money(cnt-rem);
+}
+["cOpen","cCounted","cRemoved"].forEach(function(i){$(i).addEventListener("input",calcClose)});
+$("cSave").onclick=function(){
+  var c=closes["c_"+day];
+  if(c&&!closeEditing){closeEditing=true;renderToday();$("cCounted").focus();return}
+  showIn=cashIn;showOut=cashOut;
+  var o=numv("cOpen"),cnt=numv("cCounted"),rem=numv("cRemoved")||0;
+  $("cMsg").className="msg err";
+  if(o==null||o<0){$("cMsg").textContent="Enter the opening cash (0 if the drawer was empty).";return}
+  if(cnt==null||cnt<0){$("cMsg").textContent="Count the cash in the drawer and enter it.";return}
+  if(rem>cnt){$("cMsg").textContent="Taken out can’t be more than the counted cash.";return}
+  var list=txs().filter(function(t){return t.d===day});
+  var exp=r2(o+cashIn-cashOut);
+  var rec={d:day,opening:r2(o),cashIn:cashIn,cashOut:cashOut,expected:exp,counted:r2(cnt),removed:r2(rem),diff:r2(cnt-exp),card:byMethod(list,"in","card"),bank:byMethod(list,"in","bank"),note:$("cNote").value.trim(),ts:Date.now()};
+  closes["c_"+day]=rec;put("c_"+day,rec);closeEditing=false;renderToday();
+  $("cMsg").className="msg";$("cMsg").textContent="Day closed.";
+};
+document.querySelectorAll("#qKind button").forEach(function(b){b.onclick=function(){qKind=b.getAttribute("data-k");$("qCat").value="";renderToday()}});
+document.querySelectorAll("#qMethod button").forEach(function(b){b.onclick=function(){qMethod=b.getAttribute("data-m");setSeg("qMethod","data-m",qMethod)}});
+$("qAdd").onclick=function(){
+  var a=numv("qAmt");$("qMsg").className="msg err";
+  if(!(a>0)){$("qMsg").textContent="Enter an amount greater than 0.";return}
+  var id=newId("t_"),rec={kind:qKind,amt:r2(a),d:day,cat:$("qCat").value,method:qMethod,note:$("qNote").value.trim(),ts:Date.now()};
+  tx[id]=rec;put(id,rec);$("qAmt").value="";$("qNote").value="";
+  $("qMsg").className="msg";$("qMsg").textContent=(qKind==="in"?"Income":"Expense")+" of "+money(a)+" added.";
+  renderToday();$("qAmt").focus();
+};
+$("qAmt").addEventListener("keydown",function(e){if(e.key==="Enter")$("qAdd").onclick()});
+$("dayPick").onchange=function(){if(this.value){day=this.value;renderToday()}};
+$("dPrev").onclick=function(){day=addDays(day,-1);renderToday()};
+$("dNext").onclick=function(){day=addDays(day,1);renderToday()};
+$("dToday").onclick=function(){day=today();renderToday()};
+
+/* ---------- entries ---------- */
+function setRange(r){
+  var m=thisMonth();
+  if(r==="last")m=addMonths(m,-1);
+  if(r==="year"){$("fFrom").value=m.slice(0,4)+"-01-01";$("fTo").value=m.slice(0,4)+"-12-31"}
+  else{$("fFrom").value=m+"-01";$("fTo").value=m+"-"+String(daysIn(m)).padStart(2,"0")}
+  renderEntries();
+}
+document.querySelectorAll("[data-range]").forEach(function(b){b.onclick=function(){setRange(b.getAttribute("data-range"))}});
+function filtered(){
+  var f=$("fFrom").value,to=$("fTo").value,k=$("fKind").value,c=$("fCat").value,m=$("fMethod").value,q=$("fQ").value.trim().toLowerCase();
+  return sorted(txs().filter(function(t){
+    if(f&&t.d<f)return false;if(to&&t.d>to)return false;if(k&&t.kind!==k)return false;if(c&&t.cat!==c)return false;if(m&&t.method!==m)return false;
+    if(q&&[title(t),t.cat,t.note,METHODS[t.method],String(t.amt)].join(" ").toLowerCase().indexOf(q)<0)return false;
+    return true}));
+}
+function renderEntries(){
+  var cur=$("fCat").value,cats={};
+  settings.inc.concat(settings.exp,[SAL]).forEach(function(c){cats[c]=1});txs().forEach(function(t){cats[t.cat]=1});
+  var cl=Object.keys(cats).sort();
+  $("fCat").innerHTML='<option value="">All categories</option>'+cl.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+'</option>'}).join("");
+  $("fCat").value=cl.indexOf(cur)>=0?cur:"";
+  var rows=filtered(),I=sum(rows,"in"),O=sum(rows,"out");
+  $("fIn").textContent=money(I);$("fOut").textContent=money(O);$("fNet").textContent=money(I-O);$("fNet").className=I-O<0?"out":"";
+  $("eRows").innerHTML=rows.map(function(t){return '<tr><td style="white-space:nowrap">'+esc(dlabel(t.d))+'</td><td>'+esc(title(t))+'</td><td class="hide-sm">'+esc(t.note)+'</td><td class="hide-sm">'+esc(METHODS[t.method])+'</td><td class="num '+t.kind+'" style="font-weight:700">'+(t.kind==="in"?"+":"−")+money(t.amt)+'</td><td><button class="lk" type="button" data-edit="'+esc(t.id)+'">Edit</button></td></tr>'}).join("");
+  $("eNone").hidden=rows.length>0;
+}
+["fFrom","fTo","fKind","fCat","fMethod"].forEach(function(i){$(i).onchange=renderEntries});
+$("fQ").oninput=renderEntries;
+function csvq(s){s=String(s==null?"":s);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+$("fCsv").onclick=function(){
+  var rows=["Date,Type,Category,Staff,Salary type,For month,Method,Amount (AZN),Note"].concat(filtered().map(function(t){
+    return [t.d,t.kind==="in"?"Income":"Expense",csvq(t.cat),csvq(t.staffId?staffName(t.staffId):""),t.salType,t.staffId?t.forMonth:"",METHODS[t.method],(t.kind==="in"?"":"-")+t.amt.toFixed(2),csvq(t.note)].join(",")}));
+  var u=URL.createObjectURL(new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv"})),a=document.createElement("a");
+  a.href=u;a.download="old-street-finance-"+($("fFrom").value||"all")+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000);
+};
+
+/* ---------- entry dialog ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-edit]");if(b){openEntry(b.getAttribute("data-edit"));return}
+  var c=e.target.closest("[data-close]");if(c){$(c.getAttribute("data-close")).close()}
 });
-$('dcancel').onclick=function(){resetDebtForm()};
-$('dfs').addEventListener('input',renderDebts);
-$('dtb').addEventListener('click',function(ev){
-  var b=ev.target.closest('button[data-a]');if(!b)return;var id=b.dataset.id,x=debts[id];if(!x)return;var a=b.dataset.a;
-  if(a==='pays'){openDebt=openDebt===id?null:id;renderDebts()}
-  else if(a==='ddel'){if(!confirm('Delete this debt and its payments?'))return;delete debts[id];if(openDebt===id)openDebt=null;Promise.resolve(store.del(id)).catch(function(){});renderDebts()}
-  else if(a==='dedit'){editingDebt=id;document.querySelector('input[name=dd][value='+x.dir+']').checked=true;
-    $('dw').value=x.who||'';$('da').value=x.amt;$('dd0').value=x.d||today();$('du').value=x.due||'';$('dn').value=x.note||'';
-    $('dTitle').textContent='Edit debt';$('dsave').textContent='Save changes';$('dcancel').hidden=false;$('df').scrollIntoView({behavior:'smooth',block:'start'})}
-  else if(a==='addpay'){
-    var amt=parseFloat($('pa_amt').value),dt=$('pa_dt').value,d=dlist().filter(function(q){return q.id===id})[0];
-    if(!(amt>0)||!dt)return;
-    if(amt>d.rem+0.001){alert('This payment is more than the remaining '+money(d.rem)+'.');return}
-    debts[id]=Object.assign({},x,{pays:(x.pays||[]).concat([{amt:r2(amt),d:dt}])});saveDebt(id);renderDebts();
-  }
-  else if(a==='delpay'){var p=(x.pays||[]).slice();p.splice(+b.dataset.i,1);debts[id]=Object.assign({},x,{pays:p});saveDebt(id);renderDebts()}
-});
+function openEntry(id){
+  var t=txs().filter(function(x){return x.id===id})[0];if(!t)return;
+  if(t.staffId){openPay(id);return}
+  editId=id;eKind=t.kind;eMethod=t.method;
+  setSeg("eKind","data-k",eKind);setSeg("eMethod","data-m",eMethod);
+  catOptions("eCat",eKind,t.cat);
+  $("eAmt").value=t.amt;$("eDate").value=t.d;$("eNote").value=t.note;$("eMsg").textContent="";
+  $("dlgE").showModal();
+}
+document.querySelectorAll("#eKind button").forEach(function(b){b.onclick=function(){eKind=b.getAttribute("data-k");setSeg("eKind","data-k",eKind);catOptions("eCat",eKind,"")}});
+document.querySelectorAll("#eMethod button").forEach(function(b){b.onclick=function(){eMethod=b.getAttribute("data-m");setSeg("eMethod","data-m",eMethod)}});
+$("eSave").onclick=function(){
+  var a=numv("eAmt"),d=$("eDate").value;
+  if(!(a>0)){$("eMsg").textContent="Enter an amount greater than 0.";return}
+  if(!d){$("eMsg").textContent="Pick a date.";return}
+  var old=tx[editId]||{},rec={kind:eKind,amt:r2(a),d:d,cat:$("eCat").value,method:eMethod,note:$("eNote").value.trim(),ts:old.ts||Date.now()};
+  tx[editId]=rec;put(editId,rec);$("dlgE").close();render();
+};
+$("eDel").onclick=function(){if(!confirm("Delete this entry? This can’t be undone."))return;delete tx[editId];del(editId);$("dlgE").close();render()};
 
-/* ---------- actions ---------- */
-function resetForm(){editing=null;$('f').reset();$('dt').value=today();$('formTitle').textContent='Add an entry';$('save').textContent='Add entry';$('cancel').hidden=true;refresh()}
-$('f').addEventListener('submit',function(ev){
-  ev.preventDefault();
-  var amt=parseFloat($('amt').value);if(!(amt>0))return;
-  var t=curType(),cat=$('cat').value.trim(),pay=$('pay').value.trim(),old=editing&&entries[editing];
-  var d={t:t,amt:Math.round(amt*100)/100,d:$('dt').value,cat:cat,pay:pay,note:$('note').value.trim(),ts:old?old.ts:Date.now()};
-  var id=editing||'e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  var ch=false;
-  if(cat&&settings.cats[t].indexOf(cat)<0){settings.cats[t].push(cat);ch=true}
-  if(pay&&settings.pays.indexOf(pay)<0){settings.pays.push(pay);ch=true}
-  entries[id]=d;
-  Promise.resolve(store.put(id,d)).then(function(){return ch&&store.saveSettings(settings)}).catch(function(){alert('Could not save. Please try again.')});
-  resetForm();
-});
-$('cancel').onclick=resetForm;
-$('tb').addEventListener('click',function(ev){
-  var b=ev.target.closest('button');if(!b)return;var id=b.dataset.id,e=entries[id];if(!e)return;
-  if(b.dataset.a==='del'){
-    if(!confirm('Delete this entry?'))return;
-    delete entries[id];Promise.resolve(store.del(id)).catch(function(){});refresh();
+/* ---------- salaries ---------- */
+var sMonth=thisMonth();
+function paidFor(sid,m,type){return sum(txs().filter(function(t){return t.staffId===sid&&t.forMonth===m&&(!type||t.salType===type)}))}
+function renderSalaries(){
+  $("sMonth").value=sMonth;$("sTitle").textContent=mlabel(sMonth);
+  var pays=sorted(txs().filter(function(t){return t.staffId&&t.forMonth===sMonth}));
+  var paidIds={};pays.forEach(function(t){paidIds[t.staffId]=1});
+  var list=staffList().filter(function(s){return (s.active&&(!s.start||s.start.slice(0,7)<=sMonth))||paidIds[s.id]});
+  var T={sal:0,adv:0,paid:0,rem:0};
+  $("sRows").innerHTML=list.map(function(s){
+    var adv=paidFor(s.id,sMonth,"advance"),pd=paidFor(s.id,sMonth,"salary"),rem=r2(s.salary-adv-pd);
+    T.sal+=s.salary;T.adv+=adv;T.paid+=pd;T.rem+=Math.max(0,rem);
+    return '<tr><td><b>'+esc(s.name)+'</b><div class="small">'+esc(s.role)+(s.active?"":" · not working")+'</div></td><td class="num">'+money(s.salary)+'</td><td class="num">'+money(adv)+'</td><td class="num">'+money(pd)+'</td><td class="num '+(rem>0?"out":"in")+'" style="font-weight:700">'+(rem<0?"Overpaid "+money(-rem):money(rem))+'</td><td><button class="ghost" type="button" data-pay="'+esc(s.id)+'">Pay</button></td></tr>'}).join("");
+  $("sFoot").innerHTML=list.length?'<tr><td>Total</td><td class="num">'+money(T.sal)+'</td><td class="num">'+money(T.adv)+'</td><td class="num">'+money(T.paid)+'</td><td class="num">'+money(T.rem)+'</td><td></td></tr>':"";
+  $("sNone").hidden=list.length>0;
+  $("sPays").innerHTML=pays.length?pays.map(function(t){return '<div class="erow"><div class="grow"><b>'+esc(staffName(t.staffId))+'</b><span class="small">'+(t.salType==="advance"?"Advance":"Salary")+' · '+esc(dlabel(t.d))+' · '+esc(METHODS[t.method])+(t.note?" · "+esc(t.note):"")+'</span></div><div class="num out" style="font-weight:700">'+money(t.amt)+'</div><button class="lk" type="button" data-edit="'+esc(t.id)+'">Edit</button></div>'}).join(""):'<div class="empty">No salary payments for this month yet.</div>';
+}
+$("sMonth").onchange=function(){if(this.value){sMonth=this.value;renderSalaries()}};
+$("sPrev").onclick=function(){sMonth=addMonths(sMonth,-1);renderSalaries()};
+$("sNext").onclick=function(){sMonth=addMonths(sMonth,1);renderSalaries()};
+$("sPayBtn").onclick=function(){openPay(null,null)};
+document.addEventListener("click",function(e){var b=e.target.closest("[data-pay]");if(b)openPay(null,b.getAttribute("data-pay"))});
+function fillStaffSelect(cur){
+  var list=staffList().filter(function(s){return s.active||s.id===cur});
+  $("pStaff").innerHTML=list.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+(s.role?" · "+esc(s.role):"")+'</option>'}).join("");
+  if(cur)$("pStaff").value=cur;
+  return list.length;
+}
+function openPay(id,sid){
+  payId=id;$("pMsg").textContent="";
+  if(id){var t=txs().filter(function(x){return x.id===id})[0];if(!t)return;
+    fillStaffSelect(t.staffId);pType=t.salType==="salary"?"salary":"advance";
+    $("pAmt").value=t.amt;$("pMethod").value=t.method;$("pDate").value=t.d;$("pFor").value=t.forMonth;$("pNote").value=t.note;
+    $("pTitle").textContent="Edit payment";$("pDel").hidden=false;
   }else{
-    editing=id;document.querySelector('input[name=t][value='+e.t+']').checked=true;
-    $('amt').value=e.amt;$('dt').value=e.d;$('cat').value=e.cat||'';$('pay').value=e.pay||'';$('note').value=e.note||'';
-    $('formTitle').textContent='Edit entry';$('save').textContent='Save changes';$('cancel').hidden=false;refresh();
-    $('f').scrollIntoView({behavior:'smooth',block:'start'});
+    if(!fillStaffSelect(sid)){alert("Add your staff in Settings first.");setView("settings");return}
+    pType=sid&&paidFor(sid,sMonth,"advance")>0?"salary":"advance";
+    $("pAmt").value="";$("pMethod").value="cash";$("pDate").value=today();$("pFor").value=sMonth;$("pNote").value="";
+    $("pTitle").textContent="Salary or advance";$("pDel").hidden=true;
   }
+  setSeg("pType","data-t",pType);payInfo(!id);$("dlgP").showModal();
+}
+function payInfo(fill){
+  var sid=$("pStaff").value,m=$("pFor").value;if(!sid||!m){$("pInfo").textContent="";return}
+  var s=staff[sid]||{},sal=Number(s.salary)||0,already=r2(paidFor(sid,m)-(payId&&tx[payId]?Number(tx[payId].amt)||0:0)),rem=r2(sal-already);
+  $("pInfo").textContent="Monthly salary "+money(sal)+" · already paid for "+mlabel(m)+" "+money(already)+" · remaining "+money(rem);
+  if(fill&&pType==="salary"&&rem>0)$("pAmt").value=rem;
+}
+document.querySelectorAll("#pType button").forEach(function(b){b.onclick=function(){pType=b.getAttribute("data-t");setSeg("pType","data-t",pType);payInfo(!payId)}});
+["pStaff","pFor"].forEach(function(i){$(i).onchange=function(){payInfo(!payId)}});
+$("pSave").onclick=function(){
+  var a=numv("pAmt"),d=$("pDate").value,f=$("pFor").value,sid=$("pStaff").value;
+  if(!sid){$("pMsg").textContent="Choose a staff member.";return}
+  if(!(a>0)){$("pMsg").textContent="Enter an amount greater than 0.";return}
+  if(!d||!f){$("pMsg").textContent="Pick the payment date and the month it is for.";return}
+  var id=payId||newId("t_"),old=tx[id]||{};
+  var rec={kind:"out",amt:r2(a),d:d,cat:SAL,method:$("pMethod").value,note:$("pNote").value.trim(),staffId:sid,salType:pType,forMonth:f,ts:old.ts||Date.now()};
+  tx[id]=rec;put(id,rec);$("dlgP").close();render();
+};
+$("pDel").onclick=function(){if(!payId||!confirm("Delete this payment? This can’t be undone."))return;delete tx[payId];del(payId);$("dlgP").close();render()};
+
+/* ---------- reports ---------- */
+var rMonth=thisMonth();
+function monthTx(m){return txs().filter(function(t){return t.d.slice(0,7)===m})}
+function cmp(a,b){if(!b)return"";var p=Math.round((a-b)/b*100);return (p>=0?"+":"")+p+"% vs last month"}
+function renderReports(){
+  $("rMonth").value=rMonth;$("rTitle").textContent=mlabel(rMonth);
+  var cur=monthTx(rMonth),prev=monthTx(addMonths(rMonth,-1));
+  var I=sum(cur,"in"),O=sum(cur,"out"),N=r2(I-O),pI=sum(prev,"in"),pO=sum(prev,"out");
+  var S=sum(cur.filter(function(t){return t.staffId}));
+  $("rIn").textContent=money(I);$("rOut").textContent=money(O);$("rNet").textContent=money(N);$("rNet").className=N<0?"out":"in";
+  $("rInCmp").textContent=cmp(I,pI);$("rOutCmp").textContent=cmp(O,pO);
+  $("rMargin").textContent=I?"Margin "+pct(N,I)+"%":"";
+  $("rSal").textContent=money(S);$("rSalPct").textContent=O?pct(S,O)+"% of expenses":"";
+  var dif=0,n=0,shorts=0;Object.keys(closes).forEach(function(k){var c=closes[k];if((c.d||"").slice(0,7)===rMonth){n++;dif+=Number(c.diff)||0;if(r2(c.diff)!==0)shorts++}});
+  dif=r2(dif);
+  $("rDiff").textContent=(dif>0?"+":dif<0?"−":"")+money(Math.abs(dif));$("rDiff").className=dif===0?"":"out";
+  $("rDiffNote").textContent=n?n+" days closed · "+shorts+" with a difference":"No days closed";
+  // 12 months
+  var ms=[];for(var i=11;i>=0;i--)ms.push(addMonths(rMonth,-i));
+  $("rYear").innerHTML=chart(ms.map(function(m){var a=monthTx(m);return{l:mlabel(m,true),t:mlabel(m),a:sum(a,"in"),b:sum(a,"out")}}),{profit:true,gw:56});
+  // days
+  var dn=daysIn(rMonth),dd=[];
+  for(var j=1;j<=dn;j++){var ds=rMonth+"-"+String(j).padStart(2,"0"),a2=cur.filter(function(t){return t.d===ds});dd.push({l:j%5===1||j===dn?String(j):"",t:dlabel(ds),a:sum(a2,"in"),b:sum(a2,"out")})}
+  $("rDays").innerHTML=chart(dd,{gw:22});
+  $("rExpCat").innerHTML=hbars(cur.filter(function(t){return t.kind==="out"}),"var(--out)");
+  $("rIncCat").innerHTML=hbars(cur.filter(function(t){return t.kind==="in"}),"var(--in)");
+  $("rMethods").innerHTML=Object.keys(METHODS).map(function(m){var a=byMethod(cur,"in",m),b=byMethod(cur,"out",m);return '<tr><td>'+METHODS[m]+'</td><td class="num in">'+money(a)+'</td><td class="num out">'+money(b)+'</td><td class="num" style="font-weight:700">'+money(a-b)+'</td></tr>'}).join("")+
+    '<tr><td><b>Total</b></td><td class="num in"><b>'+money(I)+'</b></td><td class="num out"><b>'+money(O)+'</b></td><td class="num"><b>'+money(N)+'</b></td></tr>';
+}
+function hbars(list,color){
+  var by={};list.forEach(function(t){by[t.cat]=(by[t.cat]||0)+t.amt});
+  var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]});if(!ks.length)return '<div class="empty">Nothing this month.</div>';
+  var mx=by[ks[0]],tot=ks.reduce(function(s,k){return s+by[k]},0);
+  return ks.map(function(k){return '<div class="hbar"><span class="n" title="'+esc(k)+'">'+esc(k)+'</span><span class="t"><span class="f" style="display:block;width:'+(by[k]/mx*100).toFixed(1)+'%;background:'+color+'"></span></span><span class="num">'+money(by[k])+' <span class="small">'+pct(by[k],tot)+'%</span></span></div>'}).join("");
+}
+function chart(data,o){
+  var gw=o.gw,W=Math.max(320,40+data.length*gw),H=190,top=14,bot=24,L=40,ch=H-top-bot;
+  var mx=1,mn=0;data.forEach(function(d){mx=Math.max(mx,d.a,d.b);if(o.profit)mn=Math.min(mn,d.a-d.b)});
+  var span=mx-mn,y=function(v){return top+(mx-v)/span*ch};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;min-width:'+W+'px;max-height:300px;display:block" role="img" aria-label="Income and expenses chart">';
+  [mx,mx/2,0].concat(mn<0?[mn]:[]).forEach(function(v){s+='<line x1="'+L+'" x2="'+W+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-6)+'" y="'+(y(v)+4).toFixed(1)+'" text-anchor="end">'+short(v)+'</text>'});
+  var bw=Math.max(3,Math.min(18,gw*0.32)),pts=[];
+  data.forEach(function(d,i){
+    var cx=L+gw*i+gw/2,y0=y(0);
+    s+='<rect x="'+(cx-bw-1).toFixed(1)+'" y="'+y(d.a).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,y0-y(d.a)).toFixed(1)+'" rx="2" fill="var(--in)"><title>'+esc(d.t)+": income "+esc(money(d.a))+'</title></rect>';
+    s+='<rect x="'+(cx+1).toFixed(1)+'" y="'+y(d.b).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(0,y0-y(d.b)).toFixed(1)+'" rx="2" fill="var(--out)"><title>'+esc(d.t)+": expenses "+esc(money(d.b))+'</title></rect>';
+    if(d.l)s+='<text x="'+cx.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+esc(d.l)+'</text>';
+    pts.push([cx,y(d.a-d.b),d]);
+  });
+  if(o.profit){
+    s+='<polyline fill="none" stroke="var(--accent)" stroke-width="2" points="'+pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" ")+'"/>';
+    pts.forEach(function(p){s+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="var(--accent)"><title>'+esc(p[2].t)+": profit "+esc(money(p[2].a-p[2].b))+'</title></circle>'});
+  }
+  return s+'</svg>';
+}
+$("rMonth").onchange=function(){if(this.value){rMonth=this.value;renderReports()}};
+$("rPrev").onclick=function(){rMonth=addMonths(rMonth,-1);renderReports()};
+$("rNext").onclick=function(){rMonth=addMonths(rMonth,1);renderReports()};
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  var list=staffList();
+  $("stRows").innerHTML=list.map(function(s){return '<tr><td><b>'+esc(s.name)+'</b></td><td>'+esc(s.role)+'</td><td class="num">'+money(s.salary)+'</td><td>'+(s.active?'<span class="pill ok">Working</span>':'<span class="pill wait">Left</span>')+'</td><td><button class="lk" type="button" data-staff="'+esc(s.id)+'">Edit</button></td></tr>'}).join("");
+  $("stNone").hidden=list.length>0;
+  function chips(el,arr,k){$(el).innerHTML=arr.map(function(c,i){return '<span class="chip">'+esc(c)+'<button type="button" data-rm="'+k+'" data-i="'+i+'" aria-label="Remove '+esc(c)+'">×</button></span>'}).join("")||'<span class="small">None</span>'}
+  chips("incChips",settings.inc,"inc");chips("expChips",settings.exp,"exp");
+}
+function addCat(k){
+  var inp=$(k+"New"),v=inp.value.trim();if(!v)return;
+  if(v.toLowerCase()===SAL.toLowerCase()){alert("“Salaries” is used by the Salaries tab automatically.");return}
+  if(settings[k].map(function(x){return x.toLowerCase()}).indexOf(v.toLowerCase())<0){settings[k].push(v);saveSettings()}
+  inp.value="";renderSettings();
+}
+$("incAdd").onclick=function(){addCat("inc")};$("expAdd").onclick=function(){addCat("exp")};
+$("incNew").addEventListener("keydown",function(e){if(e.key==="Enter")addCat("inc")});
+$("expNew").addEventListener("keydown",function(e){if(e.key==="Enter")addCat("exp")});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-rm]");if(b){var k=b.getAttribute("data-rm");if(settings[k].length<=1){alert("Keep at least one category.");return}settings[k].splice(+b.getAttribute("data-i"),1);saveSettings();renderSettings();return}
+  var s=e.target.closest("[data-staff]");if(s)openStaff(s.getAttribute("data-staff"));
 });
-$('mx').parentNode.parentNode.addEventListener('click',function(ev){
-  var b=ev.target.closest('button[data-k]');if(!b)return;var i=+b.dataset.i,k=b.dataset.k;
-  if(k==='x')settings.cats.expense.splice(i,1);else if(k==='i')settings.cats.income.splice(i,1);else settings.pays.splice(i,1);
-  Promise.resolve(store.saveSettings(settings)).catch(function(){});refresh();
-});
-['month','all','q','ft','fc','fp'].forEach(function(i){$(i).addEventListener('input',refresh)});
-$('all').addEventListener('change',function(){$('month').disabled=$('all').checked;refresh()});
-document.querySelectorAll('input[name=t]').forEach(function(r){r.addEventListener('change',refresh)});
-$('csv').onclick=async function(){
-  var rows=filtered(list());
-  function c(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}
-  var out=['Date,Type,Category,Note,Payment method,Amount (AZN)'].concat(rows.map(function(e){return[e.d,e.t,c(e.cat),c(e.note),c(e.pay),(e.t==='income'?'':'-')+e.amt.toFixed(2)].map(function(x,i){return i>=2&&i<=4?x:x}).join(',')})).join('\r\n');
-  var url=URL.createObjectURL(new Blob(['\ufeff'+out],{type:'text/csv'})),l=document.createElement('a');
-  l.href=url;l.download='tracker-'+today()+'.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+$("stAdd").onclick=function(){openStaff(null)};
+function openStaff(id){
+  staffEdit=id;var s=id?staff[id]:null;$("sMsg").textContent="";
+  $("sName").value=s?s.name:"";$("sRole").value=s?(s.role||""):"";$("sSalary").value=s?s.salary:"";$("sStart").value=s?(s.start||""):today();$("sActive").checked=s?s.active!==false:true;
+  $("sdTitle").textContent=s?"Edit staff":"Add staff";$("sDel").hidden=!s;$("dlgS").showModal();$("sName").focus();
+}
+$("sSave").onclick=function(){
+  var n=$("sName").value.trim(),sal=numv("sSalary");
+  if(!n){$("sMsg").textContent="Enter a name.";return}
+  if(sal==null||sal<0){$("sMsg").textContent="Enter the monthly salary (0 if none).";return}
+  var id=staffEdit||newId("s_"),old=staff[id]||{};
+  var rec={name:n,role:$("sRole").value.trim(),salary:r2(sal),start:$("sStart").value,active:$("sActive").checked,ts:old.ts||Date.now()};
+  staff[id]=rec;put(id,rec);$("dlgS").close();render();
+};
+$("sDel").onclick=function(){
+  var id=staffEdit;if(!id)return;
+  var has=txs().some(function(t){return t.staffId===id});
+  if(has){alert("This person has salary payments, so they can’t be deleted. Untick “Currently working” instead.");return}
+  if(!confirm("Delete "+(staff[id].name||"this person")+"?"))return;
+  delete staff[id];del(id);$("dlgS").close();render();
 };
 
 /* ---------- start ---------- */
-$('dt').value=today();$('dd0').value=today();$('month').value=today().slice(0,7);
+setRange("this");
 var app=initializeApp(FIREBASE_CONFIG),auth=getAuth(app),db=getFirestore(app),started=false;
 onAuthStateChanged(auth,function(u){
-  $('login').hidden=!!u;$('app').hidden=!u;
-  if(u&&!started){started=true;store=cloudStore(db);store.start(refresh);refresh()}
+  $("login").hidden=!!u;$("app").hidden=!u;
+  if(u&&!started){started=true;store=cloud(db);store.start(render);render()}
+  if(!u)$("pw").focus();
 });
-$('lf').addEventListener('submit',function(ev){
-  ev.preventDefault();$('lerr').textContent='';
-  signInWithEmailAndPassword(auth,SHARED_EMAIL,$('pw').value).catch(function(e){
-    $('lerr').textContent=(e&&(e.code==='auth/network-request-failed'))?'Network error. Try again.':'Wrong password.';
+$("lf").addEventListener("submit",function(e){
+  e.preventDefault();$("lerr").textContent="";
+  signInWithEmailAndPassword(auth,SHARED_EMAIL,$("pw").value).catch(function(err){
+    $("lerr").textContent=(err&&err.code==="auth/network-request-failed")?"Network error. Try again.":"Wrong password.";
   });
 });
-$('out').onclick=function(){signOut(auth).then(function(){location.reload()})};
-})();
+$("out").onclick=function(){signOut(auth).then(function(){location.reload()})};
+setInterval(function(){if(store&&view==="today"&&!document.querySelector("dialog[open]")&&!document.activeElement.closest("#closeCard, #v-today .card"))render()},60000);
 </script>
 </body>
 </html>

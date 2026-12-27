@@ -1,10 +1,10 @@
-// Firebase project: oldcity-tracker
+// Firebase project: oldstreet-finance (Old Street Hotel income & expenses)
 export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCdK8jadJB8c8a1gi45JT5zMApIRM1SloM",
-  authDomain: "oldcity-tracker.firebaseapp.com",
-  projectId: "oldcity-tracker",
-  appId: "1:966932749437:web:5441484bdcecc360562514"
+  apiKey: "AIzaSyBlXWsOpF4kFbqYhDxV5oijfMzM9h9lJ-A",
+  authDomain: "oldstreet-finance.firebaseapp.com",
+  projectId: "oldstreet-finance",
+  appId: "1:270855802109:web:fd0df2ef7d22d53da84294"
 };
 
-// The one shared Firebase account everyone signs in with. Visitors only type the password.
-export const SHARED_EMAIL = "team@tracker.example";
+// The one shared account everyone signs in with. Staff only type the password.
+export const SHARED_EMAIL = "finance@oldstreet.example";
